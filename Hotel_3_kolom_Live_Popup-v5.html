@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panduan Hotel Keluarga Bali — Live Google Sheet + Pop-up Input</title>
+<style>
+  :root {
+    --isabelline: #F0EFEC;
+    --linen: #EFE5D8;
+    --champagne: #FFE5D4;
+    --dun: #E6D3B8;
+    --melon: #FEBCAD;
+    --lion: #BC9E8A;
+    --espresso: #4A3B32;
+    --taupe-dark: #6E5A4F;
+    --white: #FFFFFF;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--isabelline);
+    color: var(--espresso);
+    padding-bottom: 56px;
+    line-height: 1.45;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #8C705F 0%, var(--lion) 100%);
+    color: var(--white);
+    padding: 22px 26px;
+    border-bottom: 4px solid var(--melon);
+  }
+
+  .header-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  .header h1 {
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .header p {
+    font-size: 13px;
+    color: #FAF5F0;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .container {
+    max-width: 1140px;
+    margin: 16px auto;
+    padding: 0 14px;
+  }
+
+  .control-panel {
+    background: var(--white);
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(74, 59, 50, 0.05);
+    margin-bottom: 16px;
+    border: 1px solid var(--linen);
+  }
+
+  .search-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 220px;
+    padding: 9px 13px;
+    border: 1.5px solid var(--dun);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--espresso);
+    background: #FCFAF8;
+    outline: none;
+  }
+
+  .zone-select {
+    padding: 9px 12px;
+    border: 1.5px solid var(--dun);
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--espresso);
+    background: var(--isabelline);
+  }
+
+  .badge-pill {
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .badge-count {
+    background: var(--champagne);
+    color: #7A3E2D;
+    border: 1px solid var(--melon);
+  }
+
+  .badge-picked {
+    background: #E3EFE2;
+    color: #365934;
+    border: 1px solid #C6DEC4;
+  }
+
+  .btn {
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid var(--dun);
+    background: var(--linen);
+    color: var(--espresso);
+  }
+
+  .btn-primary {
+    background: #5B463A;
+    color: #FFFFFF;
+    border-color: #4A3B32;
+  }
+
+  .btn-reset {
+    background: var(--melon);
+    color: #5C2B20;
+    border-color: #E89D8C;
+  }
+
+  .pill {
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--dun);
+    background: var(--isabelline);
+    color: var(--espresso);
+  }
+
+  .pill.active {
+    background: var(--lion);
+    color: var(--white);
+    border-color: var(--lion);
+  }
+
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  .zone-section {
+    margin-bottom: 22px;
+  }
+
+  .zone-banner {
+    background: linear-gradient(90deg, var(--lion) 0%, #CFAF99 100%);
+    color: var(--white);
+    padding: 11px 16px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+
+  .zone-banner h2 {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .zone-banner p {
+    font-size: 12px;
+    color: #FAF5F0;
+  }
+
+  .zone-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 980px) {
+    .zone-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .zone-cards-grid { grid-template-columns: 1fr; }
+  }
+
+  .hotel-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--white);
+    border: 1px solid var(--linen);
+    border-radius: 10px;
+    padding: 14px 15px;
+  }
+
+  .hotel-card.is-picked {
+    border: 2px solid #6E9E6B;
+    background: #FCFDFC;
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .hotel-link {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--espresso);
+    text-decoration: none;
+  }
+
+  .hotel-meta {
+    font-size: 12px;
+    color: var(--taupe-dark);
+    margin-top: 2px;
+  }
+
+  .card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  .badge-tag {
+    padding: 3px 8px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .b-ok { background: #E3EFE2; color: #365934; border: 1px solid #C6DEC4; }
+  .b-warn { background: var(--melon); color: #6E2D20; border: 1px solid #F29F8D; }
+  .b-neutral { background: var(--linen); color: var(--taupe-dark); border: 1px solid var(--dun); }
+
+  .summary-strip {
+    background: var(--linen);
+    border-left: 3.5px solid var(--lion);
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+
+  .info-grid {
+    display: grid;
+    gap: 5px;
+    font-size: 12px;
+  }
+
+  .note-box {
+    margin-top: auto;
+    background: var(--champagne);
+    border: 1px solid var(--melon);
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-top: 8px;
+    font-size: 12px;
+  }
+
+  .card-footer-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--dun);
+    gap: 8px;
+  }
+
+  /* Pop-up Modal Input matching screenshot style */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(42, 31, 25, 0.52);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-backdrop {
+    overflow-y: auto;
+  }
+
+  .modal-dialog {
+    width: 100%;
+    max-width: 680px;
+    background: var(--white);
+    border: 2px solid var(--dun);
+    border-radius: 12px;
+    box-shadow: 0 18px 44px rgba(34, 24, 18, 0.28);
+    overflow: hidden;
+    max-height: calc(100vh - 32px);
+    display: flex;
+    flex-direction: column;
+    margin: auto;
+  }
+
+  .modal-dialog form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+  }
+
+  .modal-header {
+    background: var(--linen);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--dun);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .modal-header h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--espresso);
+  }
+
+  .modal-body {
+    padding: 12px 14px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .modal-body .field textarea {
+    min-height: 46px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .field.full {
+    grid-column: 1 / -1;
+  }
+
+  .field label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--taupe-dark);
+  }
+
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid var(--dun);
+    border-radius: 7px;
+    font-size: 12.5px;
+    color: var(--espresso);
+    background: #FCFAF8;
+  }
+
+  .field textarea {
+    min-height: 64px;
+    resize: vertical;
+  }
+
+  .modal-footer {
+    background: #FAF7F2;
+    padding: 11px 16px;
+    border-top: 1px solid var(--linen);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .status-text {
+    font-size: 12px;
+    color: var(--taupe-dark);
+  }
+</style>
+<script>window.__BAKED_PICKED__ = [1, 2, 5, 9, 13, 16, 19, 20, 22, 29, 31, 35, 36, 37, 39, 40, 41, 43, 45, 47, 49, 52, 53, 54, 56, 57, 61, 70, 77, 81, 85, 86, 89, 92, 93, 94];</script>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div>
+      <h1>Panduan Hotel Keluarga Bali — Live Sheet &amp; Pop-up Input</h1>
+      <p>Sinkronisasi 2 arah ke Google Sheet <code>Hotels</code> via Apps Script JSON feed (<code>items</code>)</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-primary" onclick="openHotelModal()">+ Tambah Hotel (Pop-up)</button>
+      <button type="button" class="btn" onclick="syncFromSheet(true)">Sync Ulang</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="control-panel">
+    <div class="search-row">
+      <input type="text" id="qInput" class="search-input" placeholder="Cari nama hotel, jalan, parkir, sarapan..." oninput="renderGrid()">
+      <select id="zoneSelect" class="zone-select" onchange="renderGrid()">
+        <option value="all">Semua Zona</option>
+        <option value="1">Zona 1: Kuta – Legian – Double Six</option>
+        <option value="2">Zona 2: Seminyak, Batu Belig &amp; Dewi Sri</option>
+        <option value="3">Zona 3: Sunset Road, Raya Kuta &amp; Tuban</option>
+        <option value="4">Zona 4: Canggu &amp; Berawa</option>
+        <option value="5">Zona 5: Selatan (Uluwatu, Benoa, Nusa Dua, Jimbaran)</option>
+      </select>
+      <span class="badge-pill badge-picked" id="pickedBadge">Masuk Kriteria: 0</span>
+      <span class="badge-pill badge-count" id="countBadge">0 hotel</span>
+    </div>
+
+    <div class="search-row" style="margin-bottom:0;">
+      <select id="parkingFilter" class="zone-select" onchange="renderGrid()">
+        <option value="all">Parkir: Semua</option>
+        <option value="non_basement">Non-Basement</option>
+        <option value="basement">Basement</option>
+      </select>
+      <select id="bfastFilter" class="zone-select" onchange="renderGrid()">
+        <option value="all">Sarapan: Semua</option>
+        <option value="mewah">★★★★★ Mewah</option>
+        <option value="lengkap">★★★★☆ Lengkap</option>
+        <option value="menengah">★★★☆☆ Menengah</option>
+        <option value="sederhana">★★☆☆☆ Sederhana</option>
+      </select>
+      <label class="btn" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+        <input type="checkbox" id="onlyPicked" onchange="renderGrid()"> Hanya Dicentang
+      </label>
+      <button type="button" class="btn btn-reset" onclick="resetFilters()">Reset</button>
+      <span class="status-text" id="syncStatus">Memuat data...</span>
+    </div>
+
+    <div class="filter-group" id="chipBar">
+      <button type="button" class="pill" data-f="isNearBeach" onclick="toggleChip(this)">Dekat Pantai</button>
+      <button type="button" class="pill" data-f="isSuperKids" onclick="toggleChip(this)">Playground / Kids</button>
+      <button type="button" class="pill" data-f="isWideRoad" onclick="toggleChip(this)">Jalan 2 Arah Lebar</button>
+      <button type="button" class="pill" data-f="isSuperHemat" onclick="toggleChip(this)">Super Hemat</button>
+      <button type="button" class="pill" data-f="isFreeOgoh" onclick="toggleChip(this)">Bebas Ogoh-Ogoh</button>
+      <button type="button" class="pill" data-f="hasSpecialNote" onclick="toggleChip(this)">Catatan Khusus</button>
+    </div>
+  </div>
+
+  <div id="gridContainer"></div>
+</div>
+
+<!-- Pop-up Input Modal (mirip dialog pop-up pada screenshot) -->
+<div class="modal-backdrop" id="hotelModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 id="modalTitle">Input / Edit Data Hotel (Google Sheet)</h3>
+      <button type="button" class="btn" onclick="closeHotelModal()">✕</button>
+    </div>
+    <form id="hotelForm" onsubmit="submitHotelModal(event)">
+      <div class="modal-body">
+        <div class="field">
+          <label for="fNum">No. Hotel</label>
+          <input type="number" id="fNum" min="1" placeholder="Otomatis jika kosong">
+        </div>
+        <div class="field">
+          <label for="fZone">Zona</label>
+          <select id="fZone">
+            <option value="1">1 — Kuta – Legian – Double Six</option>
+            <option value="2">2 — Seminyak, Batu Belig &amp; Dewi Sri</option>
+            <option value="3">3 — Sunset Road, Raya Kuta &amp; Tuban</option>
+            <option value="4">4 — Canggu &amp; Berawa</option>
+            <option value="5">5 — Selatan (Nusa Dua / Jimbaran / Uluwatu)</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="fName">Nama Hotel *</label>
+          <input type="text" id="fName" required placeholder="Contoh: HARRIS Hotel Sunset Road">
+        </div>
+        <div class="field full">
+          <label for="fAddr">Alamat</label>
+          <input type="text" id="fAddr" placeholder="Jl. ...">
+        </div>
+        <div class="field full">
+          <label for="fMapsUrl">Link Google Maps</label>
+          <input type="url" id="fMapsUrl" placeholder="https://www.google.com/maps/search/?api=1&query=...">
+        </div>
+        <div class="field">
+          <label for="fRating">Rating</label>
+          <input type="text" id="fRating" value="4,4/5">
+        </div>
+        <div class="field">
+          <label for="fPrice">Rentang Harga</label>
+          <input type="text" id="fPrice" placeholder="Rp500rb–750rb/malam">
+        </div>
+        <div class="field">
+          <label for="fParkingCat">Kategori Parkir</label>
+          <select id="fParkingCat">
+            <option value="non_basement">non_basement</option>
+            <option value="basement">basement</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fBfastTier">Tier Sarapan</label>
+          <select id="fBfastTier">
+            <option value="mewah">mewah (★★★★★)</option>
+            <option value="lengkap">lengkap (★★★★☆)</option>
+            <option value="menengah" selected>menengah (★★★☆☆)</option>
+            <option value="sederhana">sederhana (★★☆☆☆)</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="fParking">Detail Parkir</label>
+          <input type="text" id="fParking" placeholder="Non-basement luas (30+ mobil)">
+        </div>
+        <div class="field full">
+          <label for="fBeach">Akses Pantai</label>
+          <input type="text" id="fBeach" placeholder="±5 mnt jalan ke Pantai Legian">
+        </div>
+        <div class="field full">
+          <label for="fRoad">Akses Jalan</label>
+          <input type="text" id="fRoad" placeholder="Jl. Raya 2 arah lebar">
+        </div>
+        <div class="field full">
+          <label for="fKids">Fasilitas Anak</label>
+          <input type="text" id="fKids" placeholder="Ramah anak, kolam anak / playground...">
+        </div>
+        <div class="field full">
+          <label for="fBfast">Deskripsi Sarapan</label>
+          <textarea id="fBfast" placeholder="Buffet keluarga, egg station..."></textarea>
+        </div>
+        <div class="field">
+          <label for="fNyepi">Nyepi &amp; Ogoh-Ogoh</label>
+          <input type="text" id="fNyepi" placeholder="Bebas jalur utama Ogoh-Ogoh">
+        </div>
+        <div class="field">
+          <label for="fAmenities">Sekitar &amp; Banjir</label>
+          <input type="text" id="fAmenities" placeholder="Dekat minimarket &amp; aman banjir">
+        </div>
+        <div class="field full">
+          <label for="fBadges">Badge (pisahkan koma, misal: Parkir Non-Basement, Sarapan ★★★★★, Jalan Lebar 2 Arah)</label>
+          <input type="text" id="fBadges" placeholder="Otomatis dari Parkir &amp; Sarapan jika dikosongkan">
+        </div>
+        <div class="field full">
+          <label for="fNote">Catatan Khusus</label>
+          <textarea id="fNote" placeholder="Opsional"></textarea>
+        </div>
+        <div class="field full" style="flex-direction:row;flex-wrap:wrap;gap:12px;">
+          <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="fNearBeach"> Dekat Pantai</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="fSuperKids"> Playground / Kids</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="fWideRoad"> Jalan 2 Arah</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="fFreeOgoh"> Bebas Ogoh-Ogoh</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="fPicked"> Masuk Kriteria</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="status-text" id="modalStatus" style="margin-right:auto;"></span>
+        <button type="button" class="btn" onclick="closeHotelModal()">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveModal">Simpan ke Sheet</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const SHEET_EXEC_URL = 'https://script.google.com/macros/s/AKfycbwQPh2OUgjajvSMogHP49EcF9J3XKqRWsmCi_oIBBOv6V2OzbYltLBHABkxaj6ff8I6/exec';
+const ZONES = [{"id": 1, "title": "ZONA 1: Koridor Kuta – Legian – Double Six (44 Hotel)", "subtitle": "Dekat pantai (jalan kaki), termasuk opsi super hemat seperti Palette Legian & POP!, kuliner melimpah, dan pusat Pawai Ogoh-Ogoh"}, {"id": 2, "title": "ZONA 2: Koridor Seminyak, Batu Belig & Dewi Sri (16 Hotel)", "subtitle": "Pusat kuliner Dewi Sri, jalan 2 arah lebar, banyak opsi kamar luas/pantry untuk Nyepi, dan bebas jalur utama Ogoh-Ogoh"}, {"id": 3, "title": "ZONA 3: Koridor Sunset Road, Raya Kuta & Tuban (18 Hotel)", "subtitle": "Jalan utama lebar, parkir non-basement/gedung luas, bebas jalur Ogoh-Ogoh utama, sangat aman & praktis untuk mobil pribadi"}, {"id": 4, "title": "ZONA 4: Koridor Canggu & Berawa (8 Hotel)", "subtitle": "Suasana pantai & kafe keluarga Canggu, perlu antisipasi kemacetan sore Batu Bolong & rute Ogoh-Ogoh lokal"}, {"id": 5, "title": "ZONA 5: Koridor Selatan — Uluwatu, Benoa, Nusa Dua & Jimbaran (8 Hotel)", "subtitle": "Catatan: Terpisah ±25–60 menit berkendara dari Kuta/Seminyak; kawasan ITDC & tebing selatan lebih tenang saat Nyepi"}];
+let HOTELS = [{"num": 1, "zone": 1, "name": "Palette Legian Beach", "addr": "Jl. Werkudara / Padma, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Palette%20Legian%20Beach%20Bali", "rating": "4,2/5", "beach": "±5–8 mnt (±380–600 m) jalan ke Pantai Legian/Double Six", "price": "~Rp200rb–300rb/malam", "priceMid": 250, "isSuperHemat": true, "parking": "Non-basement terbatas (±6–10 mobil)", "isNonBasement": true, "road": "Jl. Werkudara / Padma (gang wisata ramai)", "isWideRoad": false, "kids": "Kurang cocok balita (kamar kompak, kolam kecil, tanpa playground)", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Menu dasar sangat sederhana & berulang; lebih hemat Room Only dan jajan di sekitar Legian/Padma.", "isFreeBfast": false, "nyepi": "Dekat rute Ogoh-Ogoh Padma/Werkudara", "isFreeOgoh": false, "amenities": "Sangat dekat warung & pantai; waspada genangan jalan", "specialNote": "Parkir sangat terbatas (6–10 mobil) & gang wisata ramai", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★☆☆☆", "warn"], ["Kurang Cocok Balita", "warn"], ["1 Arah / Padat Sore", "warn"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "non_basement"}, {"num": 2, "zone": 1, "name": "Grand Sinar Indah Hotel", "addr": "Jl. Padma Utara No. 38, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Grand%20Sinar%20Indah%20Hotel%20Bali", "rating": "4,2/5", "beach": "±6–10 mnt (±450–750 m) jalan ke Pantai Legian", "price": "Rp225rb–350rb/malam", "priceMid": 285, "isSuperHemat": true, "parking": "Non-basement terbuka luas (±25–35 mobil)", "isNonBasement": true, "road": "Jl. Padma Utara (2 arah, cukup nyaman)", "isWideRoad": true, "kids": "Ramah anak (2 kolam + bagian anak dangkal, taman luas, tanpa playground)", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet sederhana-menengah di area taman kolam; nasi/mie goreng, telur, bubur, roti, dan buah.", "isFreeBfast": false, "nyepi": "Dekat rute Ogoh-Ogoh Padma/Melasti; Nyepi nyaman main di taman", "isFreeOgoh": false, "amenities": "Banyak warung & minimarket; parkir non-basement sangat aman banjir", "specialNote": "", "hasSpecialNote": false, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Ramah Anak", "ok"], ["Jalan Lebar 2 Arah", "ok"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 3, "zone": 1, "name": "Su's Cottages Legian", "addr": "Jl. Werkudara, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Su%27s%20Cottages%20Legian%20Bali", "rating": "4,1/5", "beach": "±6–8 mnt (±450–600 m) jalan ke Pantai Legian", "price": "~Rp234rb/malam", "priceMid": 234, "isSuperHemat": true, "parking": "Non-basement terbatas (±8–12 mobil)", "isNonBasement": true, "road": "Jl. Werkudara (gang sempit 1 arah/padat sore)", "isWideRoad": false, "kids": "Ramah anak, kolam outdoor bernuansa taman", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Sarapan ringan sederhana (roti/telur/nasi goreng); lebih hemat Room Only lalu ke kafe Jl. Werkudara.", "isFreeBfast": false, "nyepi": "Dekat rute Ogoh-Ogoh Werkudara; tenang di dalam area cottage", "isFreeOgoh": false, "amenities": "Kafe & warung Werkudara, minimarket 200 m; waspada genangan ujung gang", "specialNote": "Akses Jl. Werkudara sempit saat berpapasan mobil", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★☆☆☆", "warn"], ["Ramah Anak", "ok"], ["1 Arah / Padat Sore", "warn"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "non_basement"}, {"num": 4, "zone": 1, "name": "Conjioo Hotel Kuta", "addr": "Jl. Benesari, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Conjioo%20Hotel%20Kuta%20Bali", "rating": "4,3/5", "beach": "±8–10 mnt (±600–750 m) jalan ke Pantai Kuta", "price": "Rp250rb–350rb/malam", "priceMid": 300, "isSuperHemat": true, "parking": "Parkir minim (±5–8 mobil)", "isNonBasement": false, "road": "Jl. Benesari (gang sempit 1 arah padat sore)", "isWideRoad": false, "kids": "Kurang cocok balita (kamar kompak, tanpa playground)", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Menu dasar kompak berulang tiap hari; jauh lebih hemat Room Only karena dikelilingi warung Benesari.", "isFreeBfast": false, "nyepi": "Dekat Ogoh-Ogoh Benesari/Legian; ramai malam 7 Mar", "isFreeOgoh": false, "amenities": "Warung makan murah, minimarket 100 m; rawan genangan ringan Benesari", "specialNote": "Gang sempit 1 arah & slot parkir mobil sangat minim", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★☆☆☆", "warn"], ["Parkir Minim", "warn"], ["Kurang Cocok Balita", "warn"], ["Gang Sempit 1 Arah", "warn"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "non_basement"}, {"num": 5, "zone": 1, "name": "Diamond Hotel Kuta Bali", "addr": "Jl. Raya Kuta No. 39, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Diamond%20Hotel%20Kuta%20Jl.%20Raya%20Kuta%20No.39%20Bali", "rating": "3,8/5", "beach": "±1,2–1,5 km ke Pantai Kuta (lebih praktis naik mobil)", "price": "Rp250rb–380rb/malam", "priceMid": 315, "isSuperHemat": true, "parking": "Non-basement terbatas (±10–15 mobil)", "isNonBasement": true, "road": "Jl. Raya Kuta (jalan utama Kuta, waspada kepadatan & pengaturan arus)", "isWideRoad": true, "kids": "Ramah anak, kolam renang besar", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Buffet sederhana pilihan sangat terbatas; lebih hemat Room Only dan cari sarapan di koridor Jl. Raya Kuta.", "isFreeBfast": false, "nyepi": "Dekat pawai Ogoh-Ogoh banjar sekitar Kuta (parkirkan mobil sebelum penutupan jalan sore 7 Mar)", "isFreeOgoh": false, "amenities": "Kuliner & minimarket Jl. Raya Kuta, laundry dekat; perlu cek titik genangan sekitar", "specialNote": "Bangunan lama (perlu cek kondisi kamar saat check-in) & lebih praktis berkendara ke pantai", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★☆☆☆", "warn"], ["Jalan Utama Kuta", "blue"], ["Ramah Anak", "ok"], ["Bangunan Lama", "warn"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "non_basement"}, {"num": 6, "zone": 1, "name": "Grandmas Plus Hotel Legian", "addr": "Jl. Raya Legian No. 152, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Grandmas%20Plus%20Hotel%20Legian%20Bali", "rating": "4,6/5", "beach": "±10–12 mnt (±750–900 m) jalan ke Pantai Legian", "price": "~Rp272rb/malam", "priceMid": 272, "isSuperHemat": true, "parking": "Parkir terbatas (±6–10 mobil)", "isNonBasement": false, "road": "Jl. Raya Legian (1 arah padat sore)", "isWideRoad": false, "kids": "Kurang cocok balita, tanpa kolam renang", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Porsi & variasi dasar hotel budget; lebih hemat Room Only dengan banyak pilihan kafe di Jl. Raya Legian.", "isFreeBfast": false, "nyepi": "Jalur utama Ogoh-Ogoh Legian (jalan ditutup sore 7 Mar)", "isFreeOgoh": false, "amenities": "Banyak resto & kafe, Indomaret sebelahan, laundry 100 m; relatif aman", "specialNote": "Tanpa kolam renang & berada tepat di jalur utama Ogoh-Ogoh", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★☆☆☆", "warn"], ["Parkir Terbatas", "warn"], ["Tanpa Kolam", "warn"], ["Jalur Utama Ogoh-Ogoh", "warn"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "non_basement"}, {"num": 7, "zone": 1, "name": "Siesta Legian Hotel", "addr": "Jl. Bunut Sari No. 8, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Siesta%20Legian%20Hotel%20Bali", "rating": "4,3/5", "beach": "±10 mnt (±750 m) jalan ke Pantai Kuta/Legian", "price": "~Rp301rb/malam", "priceMid": 301, "isSuperHemat": true, "parking": "Non-basement (±10–15 mobil)", "isNonBasement": true, "road": "Jl. Bunut Sari (2 arah sedang)", "isWideRoad": false, "kids": "Sangat ramah anak, ada Playground & kolam renang", "isSuperKids": true, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet standar bersih dekat kolam; menu lokal dasar ramah anak namun berulang tiap beberapa hari.", "isFreeBfast": false, "nyepi": "Bebas jalur utama Ogoh-Ogoh (lebih tenang malam 7 Mar)", "isFreeOgoh": true, "amenities": "Warung makan lokal, minimarket 150 m, laundry sekitar; aman banjir", "specialNote": "", "hasSpecialNote": false, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Playground & Kolam", "ok"], ["Bebas Ogoh-Ogoh", "ok"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 8, "zone": 1, "name": "The Rivavi Legian", "addr": "Jl. Lebak Bene / Melasti, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=The%20Rivavi%20Legian%20Bali", "rating": "4,2/5", "beach": "±7 mnt (±520 m) jalan ke Pantai Legian", "price": "Rp320rb–450rb/malam", "priceMid": 385, "isSuperHemat": true, "parking": "Parkir terbatas (±8–12 mobil)", "isNonBasement": false, "road": "Gang sempit Melasti / Lebak Bene", "isWideRoad": false, "kids": "Ramah anak, kolam outdoor", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet ringkas dengan pilihan nasi/mie, telur, sosis, roti, dan buah.", "isFreeBfast": false, "nyepi": "Dekat Ogoh-Ogoh Melasti", "isFreeOgoh": false, "amenities": "Kafe Melasti, minimarket 150 m; waspada genangan ringan gang Lebak Bene", "specialNote": "Akses gang sempit Melasti / Lebak Bene", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Parkir Terbatas", "warn"], ["Ramah Anak", "ok"], ["Gang Sempit", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 9, "zone": 1, "name": "Champlung Mas Hotel Legian", "addr": "Jl. Melasti Lebak Bene, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Champlung%20Mas%20Hotel%20Legian%20Bali", "rating": "4,1/5", "beach": "±6 mnt (±450 m) jalan ke Pantai Legian", "price": "Rp350rb–480rb/malam", "priceMid": 415, "isSuperHemat": false, "parking": "Parkir sangat terbatas (±8–12 mobil)", "isNonBasement": false, "road": "Jl. Melasti (1 arah padat sore)", "isWideRoad": false, "kids": "Ramah anak, 2 kolam renang", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet standar klasik dengan variasi lauk lokal dasar, telur, dan roti.", "isFreeBfast": false, "nyepi": "Jalur Ogoh-Ogoh Melasti (akses mobil terkunci sore 7 Mar)", "isFreeOgoh": false, "amenities": "Resto seafood & warung, minimarket 100 m, laundry dekat; relatif aman", "specialNote": "Parkir sangat terbatas & Jl. Melasti 1 arah padat", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Parkir Sangat Terbatas", "warn"], ["Ramah Anak", "ok"], ["1 Arah / Padat Sore", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 10, "zone": 1, "name": "Hotel Grand Kumala Bali", "addr": "Jl. Werkudara / Padma, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Hotel%20Grand%20Kumala%20Bali%20Bali", "rating": "4,1/5", "beach": "±7 mnt (±520 m) jalan ke Pantai Padma/Legian", "price": "Rp350rb–480rb/malam", "priceMid": 415, "isSuperHemat": false, "parking": "Non-basement terbatas (±10–15 mobil)", "isNonBasement": true, "road": "Gang Werkudara / Padma sempit", "isWideRoad": false, "kids": "Ramah anak, kolam renang & taman", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet sederhana-menengah khas Bali dengan nasi/mie goreng, telur, dan roti.", "isFreeBfast": false, "nyepi": "Dekat Ogoh-Ogoh Padma/Werkudara", "isFreeOgoh": false, "amenities": "Warung makan & kafe, minimarket 200 m, laundry dekat; aman banjir", "specialNote": "Akses gang Werkudara/Padma sempit untuk mobil besar", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Ramah Anak", "ok"], ["Gang Sempit", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 11, "zone": 1, "name": "Bali Sandy Resort", "addr": "Jl. Poppies II, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Bali%20Sandy%20Resort%20Bali", "rating": "3,8/5", "beach": "±5 mnt (±380 m) jalan ke Pantai Kuta", "price": "~Rp375rb–480rb/malam", "priceMid": 425, "isSuperHemat": false, "parking": "Non-basement terbatas (±8–12 mobil)", "isNonBasement": true, "road": "Jl. Poppies II (gang sempit ramai)", "isWideRoad": false, "kids": "Ramah anak, kolam anak & tersedia Family Room", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Sarapan dasar sederhana; lebih hemat Room Only karena banyak kedai sarapan di sekitar Poppies II/Kuta.", "isFreeBfast": false, "nyepi": "Dekat Ogoh-Ogoh Kuta/Poppies", "isFreeOgoh": false, "amenities": "Banyak kuliner turis, minimarket 100 m; genangan ringan saat hujan lebat", "specialNote": "Gang Poppies II sangat sempit & bangunan tergolong lama", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★☆☆☆", "warn"], ["Family Room", "ok"], ["Gang Sempit & Lama", "warn"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "non_basement"}, {"num": 12, "zone": 1, "name": "Bedrock Hotel Kuta Bali", "addr": "Jl. Wana Segara No. 21, Tuban", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Bedrock%20Hotel%20Kuta%20Bali%20Bali", "rating": "4,3/5", "beach": "±6 mnt (±450 m) jalan ke Pantai Jerman/Tuban", "price": "Rp380rb–520rb/malam", "priceMid": 450, "isSuperHemat": false, "parking": "Parkir terbatas (±10–15 mobil)", "isNonBasement": false, "road": "Jl. Wana Segara Tuban (2 arah sedang)", "isWideRoad": false, "kids": "Ramah anak, kolam renang bersih", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet standar bersih dengan pilihan nasi/mie, telur, lauk ayam, dan roti tawar.", "isFreeBfast": false, "nyepi": "Dekat Ogoh-Ogoh Tuban", "isFreeOgoh": false, "amenities": "Kuliner Tuban & Lippo Mall 400 m, minimarket 100 m, laundry dekat; aman banjir", "specialNote": "", "hasSpecialNote": false, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Parkir Terbatas", "warn"], ["Ramah Anak", "ok"], ["2 Arah Sedang", "neutral"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 13, "zone": 1, "name": "Kampi Hotel Legian", "addr": "Jl. Raya Legian No. 117, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Kampi%20Hotel%20Legian%20Bali", "rating": "4,5/5", "beach": "±9 mnt (±680 m) jalan ke Pantai Legian", "price": "Rp400rb–550rb/malam", "priceMid": 475, "isSuperHemat": false, "parking": "Parkir terbatas (±10–15 mobil)", "isNonBasement": false, "road": "Jl. Raya Legian (1 arah padat sore)", "isWideRoad": false, "kids": "Ramah anak, kolam renang modern", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet modern ringkas (nasi/mie, telur, lauk hangat, roti, buah) yang bersih namun pilihan terbatas.", "isFreeBfast": false, "nyepi": "Jalur utama Ogoh-Ogoh Legian", "isFreeOgoh": false, "amenities": "Resto Legian, minimarket 100 m, laundry 150 m; relatif aman", "specialNote": "Berada di jalur utama Ogoh-Ogoh & Jl. Raya Legian 1 arah padat", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Parkir Terbatas", "warn"], ["Ramah Anak", "ok"], ["Jalur Utama Ogoh-Ogoh", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 14, "zone": 1, "name": "Melasti Kuta Bungalows & Spa", "addr": "Jl. Kartika Plaza, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Melasti%20Kuta%20Bungalows%20%26%20Spa%20Bali", "rating": "3,9/5", "beach": "±2 mnt (±150 m) jalan ke Pantai Kuta Selatan", "price": "Rp415rb–550rb/malam", "priceMid": 480, "isSuperHemat": false, "parking": "Non-basement (±15–20 mobil)", "isNonBasement": true, "road": "Jl. Kartika Plaza (lebar 2 arah)", "isWideRoad": true, "kids": "Ramah anak, 2 kolam & taman luas", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet standar klasik dengan menu dasar telur, nasi/mie, roti panggang, dan buah.", "isFreeBfast": false, "nyepi": "Jalur Ogoh-Ogoh Kartika Plaza", "isFreeOgoh": false, "amenities": "Discovery Mall & Lippo Mall dekat, minimarket 100 m, laundry sekitar; aman banjir", "specialNote": "Kamar bergaya klasik/lama", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Jalan Lebar 2 Arah", "ok"], ["Kamar Klasik", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 15, "zone": 1, "name": "Royal Regantris Kuta", "addr": "Jl. Bakung Sari No. 79, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Royal%20Regantris%20Kuta%20Bali", "rating": "4,3/5", "beach": "±7 mnt (±520 m) jalan ke Pantai Kuta", "price": "Rp420rb–580rb/malam", "priceMid": 500, "isSuperHemat": false, "parking": "Parkir terbatas (±10–15 mobil)", "isNonBasement": false, "road": "Jl. Bakung Sari (1 arah padat sore)", "isWideRoad": false, "kids": "Ramah anak, kolam anak", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet standar lokal dengan nasi/mie goreng, lauk ayam/sayur, telur, bubur, dan roti tawar.", "isFreeBfast": false, "nyepi": "Jalur Ogoh-Ogoh Bakung Sari/Kuta", "isFreeOgoh": false, "amenities": "Kuta Square & kuliner Bakung Sari; waspada genangan di Simpang Bakung Sari", "specialNote": "Jl. Bakung Sari 1 arah sering padat sore hari", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Parkir Terbatas", "warn"], ["Ramah Anak", "ok"], ["1 Arah / Padat Sore", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 16, "zone": 1, "name": "Palm Beach Hotel & Resort", "addr": "Jl. Wana Segara, Tuban", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Palm%20Beach%20Hotel%20%26%20Resort%20Bali", "rating": "4,2/5", "beach": "±3 mnt (±220 m) jalan ke Pantai Jerman/Tuban", "price": "Rp450rb–600rb/malam", "priceMid": 525, "isSuperHemat": false, "parking": "Non-basement luas (25+ mobil)", "isNonBasement": true, "road": "Jl. Wana Segara Tuban (2 arah sedang)", "isWideRoad": false, "kids": "Ramah anak, kolam anak & taman luas", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet standar resor klasik dekat Pantai Jerman; nasi/mie goreng, telur, bubur, dan roti.", "isFreeBfast": false, "nyepi": "Dekat Ogoh-Ogoh Tuban; taman luas lega saat Nyepi", "isFreeOgoh": false, "amenities": "Resto tepi pantai Jerman, minimarket 150 m, laundry 200 m; aman banjir", "specialNote": "", "hasSpecialNote": false, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Ramah Anak", "ok"], ["Taman Luas", "ok"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 17, "zone": 1, "name": "Legian Paradiso Hotel", "addr": "Jl. Raya Legian No. 118, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Legian%20Paradiso%20Hotel%20Bali", "rating": "4,2/5", "beach": "±8 mnt (±600 m) jalan ke Pantai Legian", "price": "Rp450rb–650rb/malam", "priceMid": 550, "isSuperHemat": false, "parking": "Non-basement luas (30+ mobil)", "isNonBasement": true, "road": "Jl. Raya Legian (1 arah padat)", "isWideRoad": false, "kids": "Ramah anak, kolam anak & taman", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet standar klasik bernuansa taman; cukup mengenyangkan dengan telur, nasi/mie, dan roti.", "isFreeBfast": false, "nyepi": "Jalur utama Ogoh-Ogoh Legian", "isFreeOgoh": false, "amenities": "Resto & warung Legian, minimarket 100 m, laundry 150 m; relatif aman", "specialNote": "Jalur utama parade Ogoh-Ogoh (akses jalan ditutup sore 7 Mar)", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Ramah Anak", "ok"], ["Jalur Utama Ogoh-Ogoh", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 18, "zone": 1, "name": "Kutabex Beach Front Hotel", "addr": "Jl. Pantai Kuta, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Kutabex%20Beach%20Front%20Hotel%20Bali", "rating": "4,2/5", "beach": "±1 mnt (±80 m) (Seberang Pantai Kuta)", "price": "Rp450rb–650rb/malam", "priceMid": 550, "isSuperHemat": false, "parking": "Parkir depan sangat terbatas (5 mobil) + basement sempit", "isNonBasement": false, "road": "Jl. Pantai Kuta (1 arah padat)", "isWideRoad": false, "kids": "Kurang cocok Nyepi (banyak kamar standar tanpa jendela)", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Sarapan di seberang Pantai Kuta dengan menu dasar buffet standar yang rotasinya berulang.", "isFreeBfast": false, "nyepi": "Jalur Ogoh-Ogoh Pantai Kuta", "isFreeOgoh": false, "amenities": "Beachwalk 400 m, minimarket 100 m, laundry di gang belakang; aman banjir", "specialNote": "Banyak kamar standar tanpa jendela (windowless) — kurang ideal saat Nyepi & parkir sempit", "hasSpecialNote": true, "badges": [["Parkir Basement", "warn"], ["Sarapan ★★★☆☆", "neutral"], ["Parkir Sangat Terbatas", "warn"], ["Kamar Windowless", "warn"], ["Seberang Pantai", "ok"]], "isNearBeach": true, "bfastTier": "menengah", "parkingCategory": "basement"}, {"num": 19, "zone": 1, "name": "Ananta Legian Hotel", "addr": "Jl. Werkudara No. 539, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Ananta%20Legian%20Hotel%20Bali", "rating": "3,8/5", "beach": "±5 mnt (±380 m) jalan ke Pantai Legian", "price": "Rp450rb–900rb/malam", "priceMid": 675, "isSuperHemat": false, "parking": "Basement (15–25 mobil valet)", "isNonBasement": false, "road": "Jl. Werkudara (sempit)", "isWideRoad": false, "kids": "Ramah anak, kolam anak", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet standar bintang 4 kompak; lauk dasar Nusantara, telur, roti, dan buah dengan rotasi terbatas.", "isFreeBfast": false, "nyepi": "Dekat Ogoh-Ogoh Werkudara", "isFreeOgoh": false, "amenities": "Kafe & warung Werkudara, minimarket 150 m, laundry dekat; aman banjir", "specialNote": "Akses Jl. Werkudara sempit & parkir basement mengandalkan valet", "hasSpecialNote": true, "badges": [["Sarapan ★★★☆☆", "neutral"], ["Basement Valet", "warn"], ["Ramah Anak", "ok"], ["Jalan Sempit", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "basement"}, {"num": 20, "zone": 1, "name": "Best Western Kuta Villa", "addr": "Jl. Nyangnyang Sari No. 2, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Best%20Western%20Kuta%20Villa%20Bali", "rating": "4,2/5", "beach": "±1,2 km ke Pantai Kuta (Wajib mobil)", "price": "Rp450rb–620rb/malam", "priceMid": 535, "isSuperHemat": false, "parking": "Parkir terbatas (10–15 mobil)", "isNonBasement": false, "road": "Jl. Nyangnyang Sari (agak masuk)", "isWideRoad": false, "kids": "Ramah anak, vila privat & kolam", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet ringkas di restoran vila; cita rasa lokal cukup enak namun pilihan item terbatas.", "isFreeBfast": false, "nyepi": "Bebas jalur utama Ogoh-Ogoh (tenang untuk istirahat Nyepi)", "isFreeOgoh": true, "amenities": "Warung sekitar Nyangnyang Sari, minimarket 300 m, laundry 300 m; relatif aman", "specialNote": "Wajib mobil ke pantai & akses Jl. Nyangnyang Sari agak masuk", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Parkir Terbatas", "warn"], ["Bebas Ogoh-Ogoh", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 21, "zone": 1, "name": "Wina Holiday Villa Kuta", "addr": "Jl. Pantai Kuta, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Wina%20Holiday%20Villa%20Kuta%20Bali", "rating": "4,2/5", "beach": "±2 mnt (±150 m) jalan ke Pantai Kuta", "price": "Rp500rb–650rb/malam", "priceMid": 575, "isSuperHemat": false, "parking": "Non-basement (20–25 mobil)", "isNonBasement": true, "road": "Jl. Pantai Kuta (1 arah padat)", "isWideRoad": false, "kids": "Sangat ramah anak, 2 kolam + Playground + taman luas", "isSuperKids": true, "bfast": "★★★★☆ • Lengkap & Variatif — Restoran bernuansa taman Bali dengan egg station, bubur ayam, lauk Nusantara hangat, dan buah tropis. (Sorotan Anak: Bubur ayam hangat, telur dadar sesuai permintaan, roti panggang, serta potongan buah tropis segar.)", "isFreeBfast": false, "nyepi": "Jalur Ogoh-Ogoh Pantai Kuta", "isFreeOgoh": false, "amenities": "Beachwalk 350 m, minimarket 100 m, laundry sekitar; aman banjir", "specialNote": "Bangunan klasik/lama, namun area taman & playground luas", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★★☆", "ok"], ["Playground & 2 Kolam", "ok"], ["Bangunan Klasik", "warn"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "non_basement"}, {"num": 22, "zone": 1, "name": "Eden Hotel Kuta Bali", "addr": "Jl. Kartika Plaza No. 42, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Eden%20Hotel%20Kuta%20Bali%20Bali", "rating": "4,3/5", "beach": "±5 mnt (±380 m) jalan ke Pantai Kuta Selatan", "price": "Rp500rb–680rb/malam", "priceMid": 590, "isSuperHemat": false, "parking": "Basement (20–25 mobil)", "isNonBasement": false, "road": "Jl. Kartika Plaza (lebar 2 arah)", "isWideRoad": true, "kids": "Sangat ramah anak, Kids Club + kolam anak", "isSuperKids": true, "bfast": "★★★★☆ • Lengkap & Variatif — Restoran luas dekat kolam dengan egg station, variasi nasi/lauk Nusantara, bubur, dan aneka roti. (Sorotan Anak: Egg station sesuai selera, bubur hangat, sereal/roti tawar, dan potongan buah segar.)", "isFreeBfast": false, "nyepi": "Jalur Ogoh-Ogoh Kartika Plaza", "isFreeOgoh": false, "amenities": "Lippo Mall Kuta & kuliner Kartika Plaza, minimarket 100 m, laundry dekat; aman banjir", "specialNote": "", "hasSpecialNote": false, "badges": [["Sarapan ★★★★☆", "ok"], ["Basement", "neutral"], ["Kids Club & Kolam", "ok"], ["Jalan Lebar 2 Arah", "ok"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "basement"}, {"num": 23, "zone": 1, "name": "Sun Island Hotel & Spa Legian", "addr": "Jl. Raya Legian No. 123, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Sun%20Island%20Hotel%20%26%20Spa%20Legian%20Bali", "rating": "4,3/5", "beach": "±8 mnt (±600 m) jalan ke Pantai Legian", "price": "Rp500rb–680rb/malam", "priceMid": 590, "isSuperHemat": false, "parking": "Basement terbatas (12–15 mobil)", "isNonBasement": false, "road": "Jl. Raya Legian (1 arah macet sore)", "isWideRoad": false, "kids": "Ramah anak, 2 kolam renang", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Buffet standar jaringan Sun Island: egg station, pilihan lauk ayam/ikan hangat, bubur, dan pastry. (Sorotan Anak: Bubur hangat, omelet/telur sesuai pesanan, pastry mini, dan buah potong.)", "isFreeBfast": false, "nyepi": "Jalur utama Ogoh-Ogoh Legian", "isFreeOgoh": false, "amenities": "Resto Legian, minimarket 100 m, laundry 150 m; relatif aman", "specialNote": "Jl. Raya Legian 1 arah macet sore & jalur utama Ogoh-Ogoh", "hasSpecialNote": true, "badges": [["Sarapan ★★★★☆", "ok"], ["Basement Terbatas", "warn"], ["Ramah Anak", "ok"], ["1 Arah / Macet Sore", "warn"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "basement"}, {"num": 24, "zone": 1, "name": "Grand Barong Resort", "addr": "Jl. Poppies II, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Grand%20Barong%20Resort%20Bali", "rating": "4,3/5", "beach": "±5 mnt (±380 m) jalan ke Pantai Kuta", "price": "Rp550rb–750rb/malam", "priceMid": 650, "isSuperHemat": false, "parking": "Parkir terbatas (10–15 mobil)", "isNonBasement": false, "road": "Jl. Poppies II (gang sempit ramai)", "isWideRoad": false, "kids": "Ramah anak, 2 kolam renang", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Buffet rapi di area tengah resor dengan egg station, lauk Nusantara-Barat, roti, dan buah. (Sorotan Anak: Omelet/telur dadar segar, roti panggang, mie/nasi goreng tidak pedas, dan buah potong.)", "isFreeBfast": false, "nyepi": "Dekat Ogoh-Ogoh Kuta/Poppies", "isFreeOgoh": false, "amenities": "Kuliner Kuta & Beachwalk 500 m, minimarket 100 m; genangan ringan hujan deras", "specialNote": "Akses melalui gang sempit Poppies II", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★★☆", "ok"], ["Parkir Terbatas", "warn"], ["Ramah Anak", "ok"], ["Gang Sempit", "warn"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "non_basement"}, {"num": 25, "zone": 1, "name": "Melasti Beach Resort & Spa", "addr": "Jl. Padma Utara, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Melasti%20Beach%20Resort%20%26%20Spa%20Bali", "rating": "4,2/5", "beach": "0 m (Langsung Tepi Pantai Legian)", "price": "Rp550rb–750rb/malam", "priceMid": 650, "isSuperHemat": false, "parking": "Non-basement luas (25+ mobil)", "isNonBasement": true, "road": "Jl. Padma Utara (2 arah cukup lega)", "isWideRoad": true, "kids": "Sangat ramah anak, tepi pantai Legian, taman & kolam luas", "isSuperKids": true, "bfast": "★★★★☆ • Lengkap & Variatif — Buffet tepi pantai Legian ramah keluarga; egg station, bubur ayam, soto/sup hangat, nasi/mie, dan buah segar. (Sorotan Anak: Bubur ayam, soto/sup bening hangat, egg station, roti panggang, dan buah segar.)", "isFreeBfast": false, "nyepi": "Dekat Ogoh-Ogoh Padma; halaman resor sangat luas saat Nyepi", "isFreeOgoh": false, "amenities": "Resto tepi pantai Padma, minimarket 150 m, laundry 200 m; aman banjir", "specialNote": "", "hasSpecialNote": false, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★★☆", "ok"], ["Tepi Pantai & Taman Luas", "ok"], ["Jalan Lebar 2 Arah", "ok"]], "isNearBeach": true, "bfastTier": "lengkap", "parkingCategory": "non_basement"}, {"num": 26, "zone": 1, "name": "Harper Kuta Bali", "addr": "Jl. Raya Legian No. 73, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Harper%20Kuta%20Bali%20Bali", "rating": "4,4/5", "beach": "±8 mnt (±600 m) jalan ke Pantai Kuta", "price": "Rp600rb–780rb/malam", "priceMid": 690, "isSuperHemat": false, "parking": "Basement (20–25 mobil)", "isNonBasement": false, "road": "Jl. Legian (1 arah padat)", "isWideRoad": false, "kids": "Ramah anak, kolam anak & tersedia connecting room", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Buffet modern dengan egg station, lauk Nusantara berbumbu pas, pastry mini, dan buah segar. (Sorotan Anak: Egg station sesuai permintaan, pastry mini manis, sereal/roti, dan buah segar.)", "isFreeBfast": false, "nyepi": "Jalur utama Ogoh-Ogoh Legian", "isFreeOgoh": false, "amenities": "Resto & kafe Legian, minimarket 100 m, laundry 150 m; relatif aman", "specialNote": "Berada di jalur utama parade Ogoh-Ogoh", "hasSpecialNote": true, "badges": [["Sarapan ★★★★☆", "ok"], ["Basement", "neutral"], ["Connecting Room", "ok"], ["Jalur Utama Ogoh-Ogoh", "warn"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "basement"}, {"num": 27, "zone": 1, "name": "Grand Istana Rama Hotel", "addr": "Jl. Pantai Kuta, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Grand%20Istana%20Rama%20Hotel%20Bali", "rating": "4,3/5", "beach": "±1 mnt (±80 m) (Seberang Pantai Kuta)", "price": "Rp650rb–800rb/malam", "priceMid": 725, "isSuperHemat": false, "parking": "Non-basement (25–30 mobil)", "isNonBasement": true, "road": "Jl. Pantai Kuta (1 arah padat)", "isWideRoad": false, "kids": "Ramah anak, kolam anak & taman luas", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Restoran terbuka di seberang Pantai Kuta dengan egg station, lauk Nusantara hangat, bubur, roti, dan buah segar. (Sorotan Anak: Bubur ayam hangat, omelet sesuai pesanan, roti panggang, dan buah tropis segar.)", "isFreeBfast": false, "nyepi": "Jalur utama Ogoh-Ogoh Pantai Kuta", "isFreeOgoh": false, "amenities": "Sebelah Beachwalk Shopping Center, minimarket & laundry dekat; aman banjir", "specialNote": "Jalur utama parade Ogoh-Ogoh Pantai Kuta", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★★☆", "ok"], ["Seberang Pantai", "ok"], ["Jalur Utama Ogoh-Ogoh", "warn"]], "isNearBeach": true, "bfastTier": "lengkap", "parkingCategory": "non_basement"}, {"num": 28, "zone": 1, "name": "Kuta Paradiso Hotel", "addr": "Jl. Kartika Plaza, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Kuta%20Paradiso%20Hotel%20Bali", "rating": "4,4/5", "beach": "±2 mnt (±150 m) jalan ke Pantai Kuta", "price": "Rp750rb–900rb/malam", "priceMid": 825, "isSuperHemat": false, "parking": "Non-basement luas (40+ mobil)", "isNonBasement": true, "road": "Jl. Kartika Plaza (lebar 2 arah)", "isWideRoad": true, "kids": "Sangat ramah anak, kolam lagoon + Mickey Kids Club", "isSuperKids": true, "bfast": "★★★★★ • Mewah & Sangat Lengkap — Buffet bintang 5 luas (Nusantara, Jepang, Western), live egg & waffle station, rotasi lauk harian kaya anti-bosan 10 malam. (Sorotan Anak: Live waffle & pancake station, egg station, sereal, sosis/kentang, serta pilihan menu Jepang/Nusantara ramah anak.)", "isFreeBfast": false, "nyepi": "Jalur utama parade Ogoh-Ogoh Kartika Plaza", "isFreeOgoh": false, "amenities": "Kuta Square, Discovery Mall, minimarket 100 m, laundry dekat; aman banjir", "specialNote": "Jalur utama parade Ogoh-Ogoh (parkir non-basement sangat luas & aman)", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★★★", "ok"], ["Mickey Kids Club", "ok"], ["Jalan Lebar 2 Arah", "ok"]], "isNearBeach": false, "bfastTier": "mewah", "parkingCategory": "non_basement"}, {"num": 29, "zone": 1, "name": "The Jayakarta Bali Beach Resort & Spa", "addr": "Jl. Werkudara, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=The%20Jayakarta%20Bali%20Beach%20Resort%20%26%20Spa%20Bali", "rating": "4,1/5", "beach": "0 m (Langsung Tepi Pantai Legian)", "price": "Rp750rb–950rb/malam", "priceMid": 850, "isSuperHemat": false, "parking": "Non-basement luas (40+ mobil)", "isNonBasement": true, "road": "Jl. Werkudara / Tepi Pantai Legian", "isWideRoad": false, "kids": "Sangat ramah anak, 4 kolam + Kids Club & Playground + taman luas", "isSuperKids": true, "bfast": "★★★★★ • Mewah & Sangat Lengkap — Buffet resor tepi pantai dengan live egg station, bubur ayam, kue tradisional, buah tropis, serta rotasi lauk harian memadai. (Sorotan Anak: Bubur ayam, live egg station, kue/pastry ringan, sereal, dan buah tropis segar.)", "isFreeBfast": false, "nyepi": "Dekat Ogoh-Ogoh; komplek resor sangat luas lega saat Nyepi", "isFreeOgoh": false, "amenities": "Resto pantai Legian, minimarket 150 m, laundry 200 m; aman banjir", "specialNote": "Bangunan klasik/lama, tetapi fasilitas anak & taman sangat luas", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★★★", "ok"], ["Kids Club & Playground", "ok"], ["Bangunan Klasik", "warn"]], "isNearBeach": true, "bfastTier": "mewah", "parkingCategory": "non_basement"}, {"num": 30, "zone": 1, "name": "Kuta Seaview Boutique Resort", "addr": "Jl. Pantai Kuta, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Kuta%20Seaview%20Boutique%20Resort%20Bali", "rating": "4,5/5", "beach": "±1 mnt (±80 m) (Seberang Pantai Kuta)", "price": "Rp750rb–920rb/malam", "priceMid": 835, "isSuperHemat": false, "parking": "Non-basement (15–20 mobil)", "isNonBasement": true, "road": "Jl. Pantai Kuta (1 arah padat)", "isWideRoad": false, "kids": "Ramah anak, kolam anak, langsung seberang pantai", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Sarapan menghadap Pantai Kuta dengan omelet/telur live, pastry, buah segar, dan hidangan hangat berganti. (Sorotan Anak: Omelet/telur sesuai selera, pastry hangat, roti panggang, dan buah potong segar.)", "isFreeBfast": false, "nyepi": "Jalur utama Ogoh-Ogoh Pantai Kuta", "isFreeOgoh": false, "amenities": "Beachwalk 250 m, minimarket 100 m, laundry sekitar; aman banjir", "specialNote": "Jalur utama Ogoh-Ogoh Pantai Kuta", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★★☆", "ok"], ["Seberang Pantai", "ok"], ["Jalur Utama Ogoh-Ogoh", "warn"]], "isNearBeach": true, "bfastTier": "lengkap", "parkingCategory": "non_basement"}, {"num": 31, "zone": 1, "name": "Luminor Hotel Legian Seminyak", "addr": "Jl. Raya Legian No. 456, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Luminor%20Hotel%20Legian%20Seminyak%20Bali", "rating": "4,7/5", "beach": "±10 mnt (±750 m) jalan ke Pantai Double Six", "price": "~Rp755rb inc. breakfast/malam", "priceMid": 755, "isSuperHemat": false, "parking": "Basement terbatas (10–15 mobil valet)", "isNonBasement": false, "road": "Jl. Raya Legian (1 arah padat)", "isWideRoad": false, "kids": "Kurang cocok balita, kolam renang di rooftop", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Buffet modern dengan egg station, variasi menu Nusantara hangat, roti, dan buah (Gratis anak ≤ 6 thn). (Sorotan Anak: Egg station, roti panggang, bubur/lauk hangat tidak pedas, dan buah segar (Gratis usia 6 thn).)", "isFreeBfast": true, "nyepi": "Jalur utama Ogoh-Ogoh Legian", "isFreeOgoh": false, "amenities": "Banyak resto & kafe, minimarket 100 m, laundry 150 m; relatif aman", "specialNote": "Kolam di rooftop & berada di jalur utama Ogoh-Ogoh", "hasSpecialNote": true, "badges": [["Sarapan ★★★★☆", "ok"], ["Basement Valet", "warn"], ["Kolam Rooftop", "warn"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "basement"}, {"num": 32, "zone": 1, "name": "Ossotel Legian", "addr": "Jl. Padma Utara, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Ossotel%20Legian%20Bali", "rating": "4,5/5", "beach": "±2 mnt (±150 m) jalan ke Pantai Padma/Legian", "price": "Rp750rb–900rb/malam", "priceMid": 825, "isSuperHemat": false, "parking": "Basement (15–20 mobil valet)", "isNonBasement": false, "road": "Jl. Padma Utara (2 arah cukup lega)", "isWideRoad": true, "kids": "Kurang cocok balita, konsep hotel butik dewasa", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Kualitas masakan ala kafe butik dengan egg station dan pilihan menu pagi rapi serta bercita rasa enak. (Sorotan Anak: Telur/omelet sesuai permintaan, roti panggang, dan menu pagi hangat bercita rasa ringan.)", "isFreeBfast": false, "nyepi": "Dekat Ogoh-Ogoh Padma", "isFreeOgoh": false, "amenities": "Resto Padma, minimarket 100 m, laundry 150 m; aman banjir", "specialNote": "Konsep hotel butik dewasa (kurang fasilitas khusus anak)", "hasSpecialNote": true, "badges": [["Sarapan ★★★★☆", "ok"], ["Basement Valet", "warn"], ["Jalan Lebar 2 Arah", "ok"], ["Butik Dewasa", "warn"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "basement"}, {"num": 33, "zone": 1, "name": "Mercure Kuta Bali / Citadines Kuta", "addr": "Jl. Pantai Kuta, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Mercure%20Kuta%20Bali%20/%20Citadines%20Kuta%20Bali", "rating": "4,5/5", "beach": "±1 mnt (±80 m) (Seberang Pantai Kuta)", "price": "Rp750rb–950rb/malam", "priceMid": 850, "isSuperHemat": false, "parking": "Basement (20–30 mobil)", "isNonBasement": false, "road": "Jl. Pantai Kuta (1 arah padat)", "isWideRoad": false, "kids": "Ramah anak, Kids Corner & tersedia pantry di Citadines", "isSuperKids": false, "bfast": "★★★★★ • Mewah & Sangat Lengkap — Panorama Pantai Kuta dari restoran atas; live egg station, pastry ala Prancis, dan pilihan menu internasional-lokal berganti harian. (Sorotan Anak: Live egg station, aneka pastry renyah, sereal/roti panggang, dan buah segar.)", "isFreeBfast": false, "nyepi": "Jalur utama Ogoh-Ogoh Pantai Kuta", "isFreeOgoh": false, "amenities": "Beachwalk 200 m, minimarket 100 m, laundry dekat; aman banjir", "specialNote": "Jalur utama Ogoh-Ogoh Pantai Kuta (pantry Citadines sangat membantu saat Nyepi)", "hasSpecialNote": true, "badges": [["Sarapan ★★★★★", "ok"], ["Basement", "neutral"], ["Kids Corner & Pantry", "ok"], ["Jalur Utama Ogoh-Ogoh", "warn"]], "isNearBeach": true, "bfastTier": "mewah", "parkingCategory": "basement"}, {"num": 34, "zone": 2, "name": "The Agung Residence", "addr": "Jl. Nakula / Shri Lakshmi, Seminyak", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=The%20Agung%20Residence%20Bali", "rating": "4,3/5", "beach": "±1,8 km ke Pantai Double Six (Wajib mobil)", "price": "~Rp278rb/malam", "priceMid": 278, "isSuperHemat": true, "parking": "Non-basement (10–15 mobil)", "isNonBasement": true, "road": "Jl. Nakula / Shri Lakshmi (2 arah)", "isWideRoad": true, "kids": "Ramah anak, kolam outdoor", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Menu sarapan sangat mendasar; disarankan Room Only karena dekat pusat kuliner pagi Jl. Nakula & Dewi Sri.", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh utama (tenang malam 7 Mar)", "isFreeOgoh": true, "amenities": "Kuliner Nakula & Dewi Sri, minimarket 150 m; waspada genangan simpang Nakula-Dewi Sri", "specialNote": "Wajib mobil ke pantai", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★☆☆☆", "warn"], ["Bebas Ogoh-Ogoh", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "non_basement"}, {"num": 35, "zone": 2, "name": "Favehotel Sunset Seminyak", "addr": "Jl. Sunset Road No. 89, Seminyak", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Favehotel%20Sunset%20Seminyak%20Bali", "rating": "4,2/5", "beach": "±2,5 km ke Pantai Seminyak (Wajib mobil)", "price": "Rp320rb–450rb/malam", "priceMid": 385, "isSuperHemat": true, "parking": "Non-basement (15–20 mobil)", "isNonBasement": true, "road": "Sunset Road (4 lajur lebar)", "isWideRoad": true, "kids": "Ramah anak, kolam outdoor", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Standar budget grup Aston (menu dasar berulang); lebih hemat Room Only dan sarapan di sekitar Sunset Road.", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh (akses cepat & aman saat Nyepi)", "isFreeOgoh": true, "amenities": "Resto Sunset Road, minimarket 100 m, laundry 200 m; relatif aman banjir", "specialNote": "Wajib mobil ke pantai", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★☆☆☆", "warn"], ["Jalan Lebar 2 Arah", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "non_basement"}, {"num": 36, "zone": 2, "name": "Sevn Legian", "addr": "Jl. Dewi Sri IV, Legian/Seminyak", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Sevn%20Legian%20Bali", "rating": "4,4/5", "beach": "±1,9 km ke Pantai Double Six (Wajib mobil)", "price": "Rp320rb–450rb/malam", "priceMid": 385, "isSuperHemat": true, "parking": "Parkir terbatas (10–12 mobil)", "isNonBasement": false, "road": "Jl. Dewi Sri IV (2 arah sedang)", "isWideRoad": false, "kids": "Ramah anak, kolam renang bersih", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Menu pagi dasar kompak; lebih hemat Room Only karena berada di jantung kuliner Jl. Dewi Sri.", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh utama", "isFreeOgoh": true, "amenities": "Pusat kuliner Dewi Sri, minimarket 100 m; waspada genangan ringan Dewi Sri saat hujan ekstrem", "specialNote": "Wajib mobil ke pantai & slot parkir terbatas", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★☆☆☆", "warn"], ["Parkir Terbatas", "warn"], ["Bebas Ogoh-Ogoh", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "non_basement"}, {"num": 37, "zone": 2, "name": "BLoO Hotel Dewi Sri", "addr": "Jl. Dewi Sri No. 18, Seminyak", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=BLoO%20Hotel%20Dewi%20Sri%20Bali", "rating": "4,4/5", "beach": "±2,0 km ke Pantai Legian/Double Six (Wajib mobil)", "price": "Rp350rb–500rb/malam", "priceMid": 425, "isSuperHemat": false, "parking": "Non-basement (20–25 mobil)", "isNonBasement": true, "road": "Jl. Dewi Sri (2 arah lebar)", "isWideRoad": true, "kids": "Ramah anak, kolam outdoor", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet ringkas bersih dengan menu Nusantara dasar, telur, dan roti.", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh utama", "isFreeOgoh": true, "amenities": "Banyak resto Dewi Sri, Indomaret/Alfamart 50 m; waspada genangan Jl. Dewi Sri bagian rendah", "specialNote": "Wajib mobil ke pantai", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Jalan Lebar 2 Arah", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 38, "zone": 2, "name": "d'primahotel Seminyak", "addr": "Jl. Kayu Jati No. 16, Seminyak", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=d%27primahotel%20Seminyak%20Jl.%20Kayu%20Jati%20No.16%20Seminyak%20Bali", "rating": "4,5/5", "beach": "±10–14 mnt (±750 m–1,0 km) jalan kaki ke Pantai Petitenget / Seminyak", "price": "Rp350rb–480rb/malam", "priceMid": 415, "isSuperHemat": false, "parking": "Parkir gratis di properti (kapasitas terbatas ±10–15 mobil & valet)", "isNonBasement": false, "road": "Jl. Kayu Jati, Seminyak (akses 2 arah sedang, dekat Petitenget/Oberoi)", "isWideRoad": false, "kids": "Ramah anak (kolam renang outdoor, tersedia opsi kamar Family/Suite, tanpa playground khusus)", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal (Halal-Friendly) — Buffet standar d'primahotel; bersih, nasi/mie goreng, telur, dan roti.", "isFreeBfast": false, "nyepi": "Jauh dari jalur utama pawai Ogoh-Ogoh besar; tetap waspada pawai banjar lokal sore 7 Mar", "isFreeOgoh": true, "amenities": "Dekat kuliner Kayu Jati/Petitenget, minimarket & laundry sekitar; relatif aman banjir", "specialNote": "Alamat di Jl. Kayu Jati No. 16 (bukan Sunset Road); slot parkir terbatas & area sekitar kadang ramai malam hari", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Parkir Terbatas", "warn"], ["Bebas Ogoh-Ogoh", "ok"], ["Jl. Kayu Jati Seminyak", "neutral"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 39, "zone": 2, "name": "Grand Kuta Hotel & Residence", "addr": "Jl. Dewi Sri No. 8, Legian/Seminyak", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Grand%20Kuta%20Hotel%20%26%20Residence%20Bali", "rating": "4,3/5", "beach": "±1,8 km ke Pantai Legian (Wajib mobil)", "price": "Rp370rb–550rb/malam", "priceMid": 460, "isSuperHemat": false, "parking": "Non-basement luas (35+ mobil)", "isNonBasement": true, "road": "Jl. Dewi Sri (2 arah lebar)", "isWideRoad": true, "kids": "Ramah anak, 3 kolam + kamar Suite/Residence berpantry cocok Nyepi", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet standar bersih dasar nasi/mie, lauk hangat, telur, dan roti (kamar punya pantry untuk masak saat Nyepi).", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh utama (sangat ideal untuk menginap saat Nyepi)", "isFreeOgoh": true, "amenities": "Pusat kuliner Dewi Sri, minimarket 100 m; waspada genangan Jl. Dewi Sri bagian rendah", "specialNote": "Wajib mobil ke pantai (kamar Residence berpantry sangat unggul untuk Nyepi)", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Pantry & 3 Kolam", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 40, "zone": 2, "name": "Grand Livio Kuta Hotel", "addr": "Jl. Dewi Sri No. 17, Seminyak", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Grand%20Livio%20Kuta%20Hotel%20Bali", "rating": "4,4/5", "beach": "±2,0 km ke Pantai Legian (Wajib mobil)", "price": "Rp380rb–520rb/malam", "priceMid": 450, "isSuperHemat": false, "parking": "Non-basement (25–30 mobil)", "isNonBasement": true, "road": "Jl. Dewi Sri (2 arah lebar)", "isWideRoad": true, "kids": "Ramah anak, kolam anak", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet rapi dengan pilihan nasi/mie goreng, lauk lokal, telur, bubur, dan roti.", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh utama", "isFreeOgoh": true, "amenities": "Resto Dewi Sri, minimarket 100 m; waspada genangan ringan Dewi Sri", "specialNote": "Wajib mobil ke pantai", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Jalan Lebar 2 Arah", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 41, "zone": 2, "name": "The Legian Sunset Residence", "addr": "Jl. Shri Lakshmi, Seminyak", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=The%20Legian%20Sunset%20Residence%20Bali", "rating": "4,6/5", "beach": "±1,7 km ke Pantai Double Six (Wajib mobil)", "price": "~Rp383rb/malam", "priceMid": 383, "isSuperHemat": true, "parking": "Non-basement (15–20 mobil)", "isNonBasement": true, "road": "Jl. Shri Lakshmi (2 arah)", "isWideRoad": true, "kids": "Ramah anak, kamar luas mezzanine 2 lantai cocok Nyepi + kolam", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet ringkas bersih pilihan dasar lokal & roti; dapur kamar sangat membantu variasi makan anak.", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh utama (kamar luas 2 lantai nyaman saat Nyepi)", "isFreeOgoh": true, "amenities": "Kuliner Nakula & Dewi Sri, minimarket 150 m; waspada genangan simpang Nakula", "specialNote": "Wajib mobil ke pantai", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Mezzanine 2 Lantai", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 42, "zone": 2, "name": "THE 1O1 Bali Fontana Seminyak", "addr": "Jl. Dewi Sri No. 68, Seminyak", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=THE%201O1%20Bali%20Fontana%20Seminyak%20Bali", "rating": "4,5/5", "beach": "±1,8 km ke Pantai Double Six (Wajib mobil)", "price": "Rp500rb–680rb/malam", "priceMid": 590, "isSuperHemat": false, "parking": "Basement & pelataran (40+ mobil)", "isNonBasement": true, "road": "Jl. Dewi Sri (2 arah lebar)", "isWideRoad": true, "kids": "Sangat ramah anak, Kids Corner indoor + kamar Family", "isSuperKids": true, "bfast": "★★★★☆ • Lengkap & Variatif — Restoran nyaman dengan menu Nusantara & Barat rapi, egg station, pastry, dan kopi/teh berkualitas. (Sorotan Anak: Egg station, aneka pastry ringan, roti panggang, dan pilihan menu hangat tidak pedas.)", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh utama", "isFreeOgoh": true, "amenities": "Kafe hotel & resto Dewi Sri, minimarket 100 m; waspada genangan Jl. Dewi Sri hujan lebat", "specialNote": "Wajib mobil ke pantai", "hasSpecialNote": true, "badges": [["Parkir Basement", "warn"], ["Sarapan ★★★★☆", "ok"], ["Kids Corner & Family Room", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "basement"}, {"num": 43, "zone": 2, "name": "Puri Saron Hotel Seminyak", "addr": "Jl. Camplung Tanduk, Seminyak", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Puri%20Saron%20Hotel%20Seminyak%20Bali", "rating": "4,1/5", "beach": "0 m (Langsung Tepi Pantai Seminyak)", "price": "Rp650rb–850rb/malam", "priceMid": 750, "isSuperHemat": false, "parking": "Non-basement terbatas (12–18 mobil)", "isNonBasement": true, "road": "Jl. Camplung Tanduk (padat sore)", "isWideRoad": false, "kids": "Ramah anak, tepi pantai + kolam anak", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Sarapan menghadap Pantai Seminyak dengan buffet standar lokal (nasi/mie, telur, roti, buah) rotasi terbatas.", "isFreeBfast": false, "nyepi": "Dekat Ogoh-Ogoh Seminyak", "isFreeOgoh": false, "amenities": "Resto tepi pantai Seminyak, minimarket 150 m, laundry 200 m; aman banjir", "specialNote": "Jl. Camplung Tanduk sering padat sore hari", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Tepi Pantai", "ok"], ["Padat Sore", "warn"]], "isNearBeach": true, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 44, "zone": 2, "name": "The Haven Bali Seminyak", "addr": "Jl. Raya Seminyak No. 500, Seminyak", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=The%20Haven%20Bali%20Seminyak%20Bali", "rating": "4,4/5", "beach": "±8 mnt (±600 m) jalan ke Pantai Double Six", "price": "Rp700rb–850rb/malam", "priceMid": 775, "isSuperHemat": false, "parking": "Basement (25–30 mobil)", "isNonBasement": false, "road": "Jl. Raya Seminyak (macet sore)", "isWideRoad": false, "kids": "Ramah anak, 3 kolam + kamar Suites luas", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Buffet rapi dengan egg station, pilihan hidangan hangat Asia-Barat, roti, dan buah segar. (Sorotan Anak: Egg station, roti panggang, sereal, dan lauk hangat ringan.)", "isFreeBfast": false, "nyepi": "Jalur Ogoh-Ogoh Raya Seminyak", "isFreeOgoh": false, "amenities": "Resto & butik Seminyak, minimarket 100 m, laundry 150 m; relatif aman", "specialNote": "Jl. Raya Seminyak macet sore & jalur Ogoh-Ogoh", "hasSpecialNote": true, "badges": [["Sarapan ★★★★☆", "ok"], ["Basement", "neutral"], ["3 Kolam & Suites", "ok"], ["Macet Sore & Ogoh-Ogoh", "warn"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "basement"}, {"num": 45, "zone": 2, "name": "Grand Balisani Suites", "addr": "Jl. Pantai Batu Belig, Seminyak", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Grand%20Balisani%20Suites%20Bali", "rating": "4,1/5", "beach": "0 m (Langsung Tepi Pantai Batu Belig)", "price": "Rp720rb–850rb/malam", "priceMid": 785, "isSuperHemat": false, "parking": "Non-basement luas (30+ mobil)", "isNonBasement": true, "road": "Jl. Pantai Batu Belig (2 arah)", "isWideRoad": true, "kids": "Ramah anak, tepi pantai + taman rumput luas", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Sarapan tepi Pantai Batu Belig dengan angin laut sejuk, egg station, lauk lokal hangat, dan buah tropis. (Sorotan Anak: Egg station, roti panggang, hidangan lokal ringan, dan buah tropis segar.)", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh utama (tenang & taman rumput luas saat Nyepi)", "isFreeOgoh": true, "amenities": "Kafe Batu Belig, minimarket 200 m, laundry 250 m; aman banjir", "specialNote": "", "hasSpecialNote": false, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★★☆", "ok"], ["Tepi Pantai & Taman Luas", "ok"], ["Bebas Ogoh-Ogoh", "ok"]], "isNearBeach": true, "bfastTier": "lengkap", "parkingCategory": "non_basement"}, {"num": 46, "zone": 2, "name": "HARRIS Hotel Seminyak", "addr": "Jl. Drupadi No. 99, Seminyak", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=HARRIS%20Hotel%20Seminyak%20Bali", "rating": "4,3/5", "beach": "±8 mnt (±600 m) jalan ke Pantai Seminyak/Camplung Tanduk", "price": "Rp725rb–860rb/malam", "priceMid": 790, "isSuperHemat": false, "parking": "Basement & samping (20–30 mobil)", "isNonBasement": false, "road": "Jl. Drupadi (2 arah cukup lega)", "isWideRoad": true, "kids": "Sangat ramah anak, 4 kolam + Dino Kids Club", "isSuperKids": true, "bfast": "★★★★★ • Mewah & Sangat Lengkap — Buffet cerah ramah anak dengan egg station, panekuk/wafel, jus segar, variasi lauk Asia-Barat berganti harian (Gratis anak 0–6 thn). (Sorotan Anak: Pancake & waffle station, live egg station, jus buah segar, sereal, dan pastry hangat (Gratis usia 6 thn).)", "isFreeBfast": true, "nyepi": "Bebas Ogoh-Ogoh utama (tenang malam 7 Mar)", "isFreeOgoh": true, "amenities": "Resto Drupadi & Seminyak, minimarket 100 m, laundry 150 m; relatif aman", "specialNote": "", "hasSpecialNote": false, "badges": [["Parkir Basement", "warn"], ["Sarapan ★★★★★", "ok"], ["Dino Kids Club", "ok"], ["Bebas Ogoh-Ogoh", "ok"]], "isNearBeach": false, "bfastTier": "mewah", "parkingCategory": "basement"}, {"num": 47, "zone": 3, "name": "Mega Boutique Hotel & Spa Bali", "addr": "Jl. Bypass Ngurah Rai Simpang Siur, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Mega%20Boutique%20Hotel%20%26%20Spa%20Bali%20Bali", "rating": "4,1/5", "beach": "±3,0 km ke Pantai Kuta (Wajib mobil)", "price": "Rp310rb–420rb/malam", "priceMid": 365, "isSuperHemat": true, "parking": "Parkir & valet (15–20 mobil)", "isNonBasement": false, "road": "Bypass Simpang Siur (lebar)", "isWideRoad": true, "kids": "Ramah anak, kolam rooftop", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Sarapan di lantai atas dengan buffet standar lokal, telur, dan roti tawar.", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh", "isFreeOgoh": true, "amenities": "Mall Bali Galeria 500 m, minimarket 150 m; waspada genangan di titik Simpang Siur", "specialNote": "Wajib mobil ke pantai & kolam di rooftop", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Jalan Lebar 2 Arah", "ok"], ["Bebas Ogoh-Ogoh", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 48, "zone": 3, "name": "Amaris Hotel Sunset Road", "addr": "Jl. Sunset Road, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Amaris%20Hotel%20Sunset%20Road%20Bali", "rating": "4,3/5", "beach": "±3,2 km ke Pantai Kuta (Wajib mobil)", "price": "Rp330rb–450rb/malam", "priceMid": 390, "isSuperHemat": false, "parking": "Non-basement (15–20 mobil)", "isNonBasement": true, "road": "Sunset Road (4 lajur lebar)", "isWideRoad": true, "kids": "Kurang cocok balita (kamar kompak)", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Sarapan smart hotel standar identik tiap hari; lebih hemat Room Only setelah Nyepi selesai.", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh", "isFreeOgoh": true, "amenities": "Resto Sunset Road, minimarket 100 m, laundry 200 m; aman banjir", "specialNote": "Wajib mobil ke pantai & kamar kompak", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★☆☆☆", "warn"], ["Jalan Lebar 2 Arah", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "non_basement"}, {"num": 49, "zone": 3, "name": "Quest Hotel Kuta by ASTON", "addr": "Jl. Kediri No. 9, Tuban", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Quest%20Hotel%20Kuta%20by%20ASTON%20Bali", "rating": "4,6/5", "beach": "±1,5 km ke Pantai Jerman/Tuban (Wajib mobil)", "price": "Rp345rb–450rb/malam", "priceMid": 398, "isSuperHemat": false, "parking": "Non-basement/valet (15–20 mobil)", "isNonBasement": true, "road": "Jl. Kediri Tuban (2 arah lebar)", "isWideRoad": true, "kids": "Ramah anak, kolam anak", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Standar grup ASTON dengan cita rasa masakan Nusantara enak, egg station, bubur, dan roti. (Sorotan Anak: Bubur ayam hangat, egg station, roti panggang, dan nasi/mie goreng ramah anak.)", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh utama", "isFreeOgoh": true, "amenities": "Kuliner Jl. Kediri & Krisna Oleh-Oleh, minimarket 100 m, laundry dekat; aman banjir", "specialNote": "Wajib mobil ke pantai", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★★☆", "ok"], ["Jalan Lebar 2 Arah", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "non_basement"}, {"num": 50, "zone": 3, "name": "Fame Hotel Sunset Road", "addr": "Jl. Sunset Road No. 9, Legian/Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Fame%20Hotel%20Sunset%20Road%20Bali", "rating": "4,4/5", "beach": "±2,8 km ke Pantai Legian (Wajib mobil)", "price": "Rp350rb–550rb/malam", "priceMid": 450, "isSuperHemat": false, "parking": "Non-basement (15–20 mobil)", "isNonBasement": true, "road": "Sunset Road (4 lajur lebar)", "isWideRoad": true, "kids": "Ramah anak, kolam outdoor", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet ringkas penuh warna dengan menu dasar Nusantara, telur, dan roti.", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh", "isFreeOgoh": true, "amenities": "Resto Sunset Road, minimarket 100 m, laundry 150 m; aman banjir", "specialNote": "Wajib mobil ke pantai", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Jalan Lebar 2 Arah", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 51, "zone": 3, "name": "Sun Royal Hotel Sunset Road", "addr": "Jl. Sunset Road, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Sun%20Royal%20Hotel%20Sunset%20Road%20Bali", "rating": "4,2/5", "beach": "±2,8 km ke Pantai Kuta (Wajib mobil)", "price": "Rp350rb–480rb/malam", "priceMid": 415, "isSuperHemat": false, "parking": "Non-basement & covered (25–30 mobil)", "isNonBasement": true, "road": "Sunset Road (4 lajur lebar)", "isWideRoad": true, "kids": "Ramah anak, kolam anak", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet standar bersih dengan hidangan lokal dasar, telur, dan roti panggang.", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh", "isFreeOgoh": true, "amenities": "Resto Sunset Road & Krisna, minimarket 100 m, laundry 150 m; aman banjir", "specialNote": "Wajib mobil ke pantai", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Jalan Lebar 2 Arah", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 52, "zone": 3, "name": "Brits Hotel Legian", "addr": "Jl. Sunset Road No. 150, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Brits%20Hotel%20Legian%20Bali", "rating": "4,3/5", "beach": "±2,3 km ke Pantai Legian (Wajib mobil)", "price": "Rp380rb–520rb/malam", "priceMid": 450, "isSuperHemat": false, "parking": "Non-basement depan (15–20 mobil)", "isNonBasement": true, "road": "Sunset Road (4 lajur lebar)", "isWideRoad": true, "kids": "Ramah anak, kolam outdoor", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet standar rapi dengan pilihan nasi/mie, lauk ayam, telur, dan roti.", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh", "isFreeOgoh": true, "amenities": "Resto Sunset Road, minimarket 100 m, laundry 150 m; aman banjir", "specialNote": "Wajib mobil ke pantai", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Jalan Lebar 2 Arah", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 53, "zone": 3, "name": "Swiss-Belhotel Rainforest Kuta", "addr": "Jl. Sunset Road No. 101, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Swiss-Belhotel%20Rainforest%20Kuta%20Bali", "rating": "4,6/5", "beach": "±2,6 km ke Pantai Kuta (Wajib mobil)", "price": "Rp535rb–700rb/malam", "priceMid": 618, "isSuperHemat": false, "parking": "Basement & outdoor (40+ mobil)", "isNonBasement": true, "road": "Sunset Road (4 lajur lebar)", "isWideRoad": true, "kids": "Ramah anak, kolam anak, persis sebelah Transmart KidCity", "isSuperKids": false, "bfast": "★★★★★ • Mewah & Sangat Lengkap — Restoran luas asri dengan egg station, pilihan dimsum/Asia, lauk Nusantara hangat, pastry, dan rotasi menu harian baik. (Sorotan Anak: Dimsum hangat, live egg station, aneka pastry manis, sereal, dan buah potong.)", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh (akses sangat lega saat Nyepi)", "isFreeOgoh": true, "amenities": "Sebelah Transmart Carrefour & KidCity, minimarket & resto lengkap; aman banjir", "specialNote": "Wajib mobil ke pantai", "hasSpecialNote": true, "badges": [["Parkir Basement", "warn"], ["Sarapan ★★★★★", "ok"], ["Sebelah Transmart KidCity", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "mewah", "parkingCategory": "basement"}, {"num": 54, "zone": 3, "name": "Anathera Resort Kuta", "addr": "Jl. Kubu Anyar No. 31, Tuban", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Anathera%20Resort%20Kuta%20Bali", "rating": "4,5/5", "beach": "±1,3 km ke Pantai Kuta Selatan (Wajib mobil)", "price": "Rp550rb–750rb/malam", "priceMid": 650, "isSuperHemat": false, "parking": "Parkir luas (30+ mobil)", "isNonBasement": true, "road": "Jl. Kubu Anyar Tuban (2 arah lebar)", "isWideRoad": true, "kids": "Sangat ramah anak, kolam besar + Kids Club", "isSuperKids": true, "bfast": "★★★★☆ • Lengkap & Variatif — Buffet luas dengan egg station, pilihan lauk Nusantara hangat berganti, roti, dan buah segar. (Sorotan Anak: Egg station, roti panggang, bubur/lauk Nusantara ringan, dan buah segar.)", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh utama", "isFreeOgoh": true, "amenities": "Kuliner Kubu Anyar & Lippo Mall, minimarket 100 m, laundry dekat; aman banjir", "specialNote": "Wajib mobil ke pantai (atau jalan kaki ±15 menit)", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★★☆", "ok"], ["Kids Club & Kolam Besar", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "non_basement"}, {"num": 55, "zone": 3, "name": "Episode Kuta Bali", "addr": "Jl. Bypass Ngurah Rai No. 99, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Episode%20Kuta%20Bali%20Bali", "rating": "4,6/5", "beach": "±2,5 km ke Pantai Kuta (Wajib mobil)", "price": "Rp550rb–750rb/malam", "priceMid": 650, "isSuperHemat": false, "parking": "Non-basement & basement luas (50+ mobil)", "isNonBasement": true, "road": "Bypass Ngurah Rai (4 lajur lebar)", "isWideRoad": true, "kids": "Sangat ramah anak, kolam besar + Kids Club + kamar luas", "isSuperKids": true, "bfast": "★★★★★ • Mewah & Sangat Lengkap — Restoran modern berkapasitas besar dengan variasi buffet Nusantara-Barat lengkap, live egg station, pastry, dan rotasi harian. (Sorotan Anak: Live egg station, aneka pastry, sereal/roti panggang, dan pilihan hidangan hangat ramah anak.)", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh (tenang & fasilitas lengkap saat Nyepi)", "isFreeOgoh": true, "amenities": "Mall Bali Galeria 400 m, minimarket 150 m; waspada genangan di Simpang Siur saat hujan lebat", "specialNote": "Wajib mobil ke pantai", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★★★", "ok"], ["Kids Club & Kamar Luas", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "mewah", "parkingCategory": "non_basement"}, {"num": 56, "zone": 3, "name": "Ramada by Wyndham Bali Sunset Road", "addr": "Jl. Sunset Road No. 9, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Ramada%20by%20Wyndham%20Bali%20Sunset%20Road%20Bali", "rating": "4,2/5", "beach": "±3,0 km ke Pantai Kuta (Wajib mobil)", "price": "Rp600rb–750rb/malam", "priceMid": 675, "isSuperHemat": false, "parking": "Non-basement super luas (50+ mobil)", "isNonBasement": true, "road": "Sunset Road (4 lajur lebar)", "isWideRoad": true, "kids": "Sangat ramah anak, Kids Club + kolam anak + taman", "isSuperKids": true, "bfast": "★★★★★ • Mewah & Sangat Lengkap — Buffet keluarga luas dengan egg station, bubur, pilihan lauk hangat Asia-Barat berganti harian. (Sorotan Anak: Bubur hangat, egg station, roti panggang/pastry, dan buah segar.)", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh (parkir non-basement super luas & tenang)", "isFreeOgoh": true, "amenities": "Resto Sunset Road, minimarket 150 m, laundry 200 m; aman banjir", "specialNote": "Wajib mobil ke pantai", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★★★", "ok"], ["Kids Club & Taman", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "mewah", "parkingCategory": "non_basement"}, {"num": 57, "zone": 3, "name": "HARRIS Hotel & Residences Sunset Road", "addr": "Jl. Pura Mertasari / Sunset Road, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=HARRIS%20Hotel%20%26%20Residences%20Sunset%20Road%20Bali", "rating": "4,4/5", "beach": "±2,9 km ke Pantai Kuta (Wajib mobil)", "price": "Rp600rb–780rb/malam", "priceMid": 690, "isSuperHemat": false, "parking": "Non-basement luas (50+ mobil)", "isNonBasement": true, "road": "Sunset Road (4 lajur lebar)", "isWideRoad": true, "kids": "Sangat ramah anak, Dino Kids Club + kamar Residence 2 BR + dapur cocok Nyepi", "isSuperKids": true, "bfast": "★★★★★ • Mewah & Sangat Lengkap — Buffet luas dengan live egg & noodle/bubur station, pastry, buah segar, rotasi menu harian nyaman saat Nyepi (Gratis anak 0–6 thn). (Sorotan Anak: Pancake/pastry hangat, live egg & noodle/bubur station, sereal, dan buah segar (Gratis usia 6 thn).)", "isFreeBfast": true, "nyepi": "Bebas Ogoh-Ogoh (pilihan terbaik Nyepi: dapur + kamar 2 BR + parkir luas)", "isFreeOgoh": true, "amenities": "Resto Sunset Road, minimarket 100 m, laundry 150 m; aman banjir", "specialNote": "Wajib mobil ke pantai (sangat direkomendasikan untuk 4 malam Nyepi)", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★★★", "ok"], ["Residence 2 BR + Dapur", "ok"]], "isNearBeach": false, "bfastTier": "mewah", "parkingCategory": "non_basement"}, {"num": 58, "zone": 3, "name": "Fairfield by Marriott Bali Kuta Sunset Road", "addr": "Jl. Merdeka Raya VII No. 8, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Fairfield%20by%20Marriott%20Bali%20Kuta%20Sunset%20Road%20Bali", "rating": "4,6/5", "beach": "±2,7 km ke Pantai Legian (Wajib mobil)", "price": "Rp750rb–930rb/malam", "priceMid": 840, "isSuperHemat": false, "parking": "Semi-basement (25–30 mobil)", "isNonBasement": false, "road": "Jl. Merdeka Raya (2 arah lebar)", "isWideRoad": true, "kids": "Ramah anak, kolam anak bersih", "isSuperKids": false, "bfast": "★★★★★ • Mewah & Sangat Lengkap — Standar Marriott berbahan segar, live egg & noodle station, croissant renyah, dan rotasi masakan Nusantara-Barat konsisten. (Sorotan Anak: Live egg & noodle station, croissant/pastry hangat, sereal, dan buah segar.)", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh (tenang malam 7 Mar)", "isFreeOgoh": true, "amenities": "Resto Merdeka Raya & Dewi Sri, minimarket 150 m, laundry 150 m; aman banjir", "specialNote": "Wajib mobil ke pantai", "hasSpecialNote": true, "badges": [["Parkir Basement", "warn"], ["Sarapan ★★★★★", "ok"], ["Jalan Lebar 2 Arah", "ok"], ["Bebas Ogoh-Ogoh", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "mewah", "parkingCategory": "basement"}, {"num": 59, "zone": 4, "name": "FRii Bali Echobeach", "addr": "Jl. Munduk Catu No. 32, Echo Beach Canggu", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=FRii%20Bali%20Echobeach%20Bali", "rating": "4,3/5", "beach": "±2 mnt (±150 m) jalan ke Pantai Echo Beach", "price": "Rp550rb–750rb/malam", "priceMid": 650, "isSuperHemat": false, "parking": "Non-basement terbatas (10–15 mobil)", "isNonBasement": true, "road": "Jl. Munduk Catu Echo Beach (2 arah sedang)", "isWideRoad": false, "kids": "Ramah anak, 2 kolam renang, dekat pantai", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet ringkas dekat pantai dengan pilihan telur, nasi/mie, roti panggang, dan buah.", "isFreeBfast": false, "nyepi": "Dekat Ogoh-Ogoh Canggu", "isFreeOgoh": false, "amenities": "Kafe & beach club Echo Beach, minimarket 200 m, laundry 200 m; aman banjir", "specialNote": "", "hasSpecialNote": false, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Dekat Pantai", "ok"], ["2 Arah Sedang", "neutral"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 60, "zone": 4, "name": "Koa D'Surfer Hotel", "addr": "Jl. Sri Kahyangan No. 88, Berawa Canggu", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Koa%20D%27Surfer%20Hotel%20Bali", "rating": "4,3/5", "beach": "±9 mnt (±680 m) jalan ke Pantai Berawa", "price": "Rp600rb–750rb/malam", "priceMid": 675, "isSuperHemat": false, "parking": "Non-basement (15–20 mobil)", "isNonBasement": true, "road": "Jl. Sri Kahyangan (agak sempit)", "isWideRoad": false, "kids": "Kurang cocok balita (nuansa surfer)", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet ringkas bertema surfer dengan menu dasar telur, roti, nasi/mie, dan buah.", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh utama", "isFreeOgoh": true, "amenities": "Kafe Berawa, minimarket 150 m, laundry 150 m; aman banjir", "specialNote": "Akses Jl. Sri Kahyangan agak sempit saat berpapasan", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Bebas Ogoh-Ogoh", "ok"], ["Jalan Agak Sempit", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 61, "zone": 4, "name": "The Kirana Canggu Hotel", "addr": "Jl. Pantai Batu Bolong, Canggu", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=The%20Kirana%20Canggu%20Hotel%20Bali", "rating": "4,3/5", "beach": "±6 mnt (±450 m) jalan ke Pantai Batu Bolong", "price": "Rp600rb–800rb/malam", "priceMid": 700, "isSuperHemat": false, "parking": "Basement & valet (15–20 mobil)", "isNonBasement": false, "road": "Jl. Pantai Batu Bolong (macet sore)", "isWideRoad": false, "kids": "Ramah anak, kolam besar & taman", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Buffet rapi dengan egg station, hidangan hangat lokal & Barat, roti, serta buah segar. (Sorotan Anak: Egg station, roti panggang/pastry, sereal, dan buah potong segar.)", "isFreeBfast": false, "nyepi": "Jalur utama Ogoh-Ogoh Batu Bolong Canggu", "isFreeOgoh": false, "amenities": "Banyak resto & kafe Batu Bolong, minimarket 100 m, laundry 150 m; aman banjir", "specialNote": "Jl. Batu Bolong macet sore & jalur utama Ogoh-Ogoh", "hasSpecialNote": true, "badges": [["Sarapan ★★★★☆", "ok"], ["Basement Valet", "warn"], ["Ramah Anak", "ok"], ["Macet Sore & Ogoh-Ogoh", "warn"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "basement"}, {"num": 62, "zone": 4, "name": "Ecosfera Hotel", "addr": "Jl. Batu Mejan, Echo Beach Canggu", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Ecosfera%20Hotel%20Bali", "rating": "4,4/5", "beach": "±3 mnt (±220 m) jalan ke Pantai Echo Beach", "price": "Rp650rb–800rb/malam", "priceMid": 725, "isSuperHemat": false, "parking": "Non-basement terbatas (10–15 mobil)", "isNonBasement": true, "road": "Jl. Batu Mejan Echo Beach (2 arah sedang)", "isWideRoad": false, "kids": "Ramah anak, 2 kolam & taman", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Sarapan bersih dengan pilihan menu sehat sederhana, telur, roti, dan buah.", "isFreeBfast": false, "nyepi": "Dekat Ogoh-Ogoh Canggu", "isFreeOgoh": false, "amenities": "Kafe Echo Beach, minimarket 200 m, laundry 200 m; aman banjir", "specialNote": "", "hasSpecialNote": false, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["2 Kolam & Taman", "ok"], ["2 Arah Sedang", "neutral"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 63, "zone": 4, "name": "My Villa and Resort Canggu", "addr": "Jl. Nelayan No. 88, Canggu", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=My%20Villa%20and%20Resort%20Canggu%20Bali", "rating": "4,2/5", "beach": "±6 mnt (±450 m) jalan ke Pantai Nelayan Canggu", "price": "Rp700rb–850rb/malam", "priceMid": 775, "isSuperHemat": false, "parking": "Non-basement (15–20 mobil)", "isNonBasement": true, "road": "Jl. Nelayan (2 arah cukup nyaman)", "isWideRoad": true, "kids": "Ramah anak, suasana resor tenang", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Sarapan suasana resor tenang dengan telur sesuai pesanan, lauk hangat, roti, dan buah segar. (Sorotan Anak: Telur sesuai pesanan, roti panggang, dan buah segar di suasana tenang.)", "isFreeBfast": false, "nyepi": "Dekat Ogoh-Ogoh Nelayan/Canggu", "isFreeOgoh": false, "amenities": "Warung & kafe Jl. Nelayan, minimarket 200 m, laundry 200 m; aman banjir", "specialNote": "", "hasSpecialNote": false, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★★☆", "ok"], ["Jalan Lebar 2 Arah", "ok"], ["Resor Tenang", "ok"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "non_basement"}, {"num": 64, "zone": 4, "name": "Sense Canggu Beach Hotel", "addr": "Jl. Munduk Kedungu No. 55, Canggu", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Sense%20Canggu%20Beach%20Hotel%20Bali", "rating": "4,1/5", "beach": "±3 mnt (±220 m) jalan ke Pantai Echo/Munduk Kedungu", "price": "Rp750rb–870rb/malam", "priceMid": 810, "isSuperHemat": false, "parking": "Non-basement (20–25 mobil)", "isNonBasement": true, "road": "Jl. Munduk Kedungu (2 arah)", "isWideRoad": true, "kids": "Ramah anak, kolam anak", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Buffet modern dekat pantai dengan egg station, pilihan lauk Asia-Barat, pastry, dan buah. (Sorotan Anak: Egg station, pastry ringan, roti panggang, dan buah potong.)", "isFreeBfast": false, "nyepi": "Dekat Ogoh-Ogoh Canggu", "isFreeOgoh": false, "amenities": "Kafe sekitar Echo Beach, minimarket 250 m, laundry 250 m; aman banjir", "specialNote": "", "hasSpecialNote": false, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★★☆", "ok"], ["Jalan Lebar 2 Arah", "ok"], ["Dekat Pantai", "ok"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "non_basement"}, {"num": 65, "zone": 4, "name": "Kubudiuma Villas Bali", "addr": "Jl. Raya Semat / Bumbak, Canggu Dalam", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Kubudiuma%20Villas%20Bali%20Bali", "rating": "4,5/5", "beach": "±2,2 km ke Pantai Berawa (Wajib mobil)", "price": "Rp750rb–1,1jt/malam", "priceMid": 925, "isSuperHemat": false, "parking": "Parkir terbatas (8–12 mobil)", "isNonBasement": false, "road": "Canggu dalam (Jl. Raya Semat/Bumbak)", "isWideRoad": false, "kids": "Ramah anak, vila tenang & privat", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Sarapan set menu/a la carte sederhana di vila tenang dengan pilihan telur, roti, dan nasi/mie.", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh utama (tenang saat Nyepi)", "isFreeOgoh": true, "amenities": "Kafe Bumbak/Umalas, minimarket 250 m, laundry 250 m; aman banjir", "specialNote": "Wajib mobil ke pantai & parkir terbatas", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Parkir Terbatas", "warn"], ["Bebas Ogoh-Ogoh", "ok"], ["Wajib Mobil ke Pantai", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 66, "zone": 4, "name": "Aston Canggu Beach Resort", "addr": "Jl. Pantai Batu Bolong No. 99, Canggu", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Aston%20Canggu%20Beach%20Resort%20Bali", "rating": "4,7/5", "beach": "±2 mnt (±150 m) jalan ke Pantai Batu Bolong", "price": "Rp850rb–1,1jt/malam", "priceMid": 975, "isSuperHemat": false, "parking": "Basement & valet (20–25 mobil)", "isNonBasement": false, "road": "Jl. Batu Bolong (macet total sore)", "isWideRoad": false, "kids": "Kurang cocok balita, kolam renang di rooftop", "isSuperKids": false, "bfast": "★★★★★ • Mewah & Sangat Lengkap — Buffet standar Aston dengan live egg station, pastry, buah potong, dan variasi lauk Asia-Barat berganti harian. (Sorotan Anak: Live egg station, pastry hangat, sereal, dan buah potong segar.)", "isFreeBfast": false, "nyepi": "Jalur utama Ogoh-Ogoh Batu Bolong", "isFreeOgoh": false, "amenities": "Resto & beach club Batu Bolong, minimarket 100 m, laundry 150 m; aman banjir", "specialNote": "Batu Bolong macet total sore, kolam rooftop & jalur utama Ogoh-Ogoh", "hasSpecialNote": true, "badges": [["Sarapan ★★★★★", "ok"], ["Basement Valet", "warn"], ["Kolam Rooftop", "warn"], ["Macet Total Sore", "warn"]], "isNearBeach": false, "bfastTier": "mewah", "parkingCategory": "basement"}, {"num": 67, "zone": 5, "name": "Hotel Mahogany", "addr": "Jl. Bypass Ngurah Rai Nusa Dua", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Hotel%20Mahogany%20Bali", "rating": "4,1/5", "beach": "±3,5 km ke Pantai Nusa Dua (Wajib mobil)", "price": "Rp300rb–420rb/malam", "priceMid": 360, "isSuperHemat": true, "parking": "Non-basement (15–20 mobil)", "isNonBasement": true, "road": "Bypass Ngurah Rai Nusa Dua (lebar)", "isWideRoad": true, "kids": "Ramah anak, kolam rooftop", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Menu sarapan dasar berulang; lebih hemat Room Only dan sarapan di warung sepanjang Bypass Nusa Dua.", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh (tenang saat Nyepi)", "isFreeOgoh": true, "amenities": "Warung & resto Bypass Nusa Dua, minimarket 150 m, laundry 200 m; aman banjir", "specialNote": "Wajib mobil ke pantai & terpisah ±25–40 menit dari Kuta/Seminyak", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★☆☆☆", "warn"], ["Jalan Lebar 2 Arah", "ok"], ["Terpisah ±25–40 Mnt", "warn"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "non_basement"}, {"num": 68, "zone": 5, "name": "Amaris Hotel Pratama Nusa Dua", "addr": "Jl. Pratama, Nusa Dua", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Amaris%20Hotel%20Pratama%20Nusa Dua%20Bali", "rating": "4,3/5", "beach": "±1,2 km ke Pantai Nusa Dua/Geger", "price": "Rp330rb–450rb/malam", "priceMid": 390, "isSuperHemat": false, "parking": "Non-basement (15–20 mobil)", "isNonBasement": true, "road": "Jl. Pratama Nusa Dua (2 arah lebar)", "isWideRoad": true, "kids": "Ramah anak, kolam renang bersih", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Sarapan standar smart hotel berulang tiap hari; lebih hemat Room Only karena banyak warung di Jl. Pratama.", "isFreeBfast": false, "nyepi": "Tenang & kondusif saat Nyepi (bebas jalur utama Ogoh-Ogoh)", "isFreeOgoh": true, "amenities": "Warung makan Nusa Dua, minimarket 100 m, laundry 150 m; aman banjir", "specialNote": "Terpisah ±25–40 menit berkendara dari Kuta/Seminyak", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★☆☆☆", "warn"], ["Tenang Saat Nyepi", "ok"], ["Terpisah ±25–40 Mnt", "warn"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "non_basement"}, {"num": 69, "zone": 5, "name": "Infinity8 Bali", "addr": "Jl. Bypass Ngurah Rai No. 88A, Jimbaran", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Infinity8%20Bali%20Bali", "rating": "4,4/5", "beach": "±3,8 km ke Pantai Jimbaran/Nusa Dua (Wajib mobil)", "price": "Rp400rb–550rb/malam", "priceMid": 475, "isSuperHemat": false, "parking": "Basement & gedung (30+ mobil)", "isNonBasement": false, "road": "Bypass Ngurah Rai Jimbaran (lebar)", "isWideRoad": true, "kids": "Ramah anak, kolam anak", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Buffet hotel keluarga modern dengan egg station, variasi masakan Nusantara hangat, roti, dan buah. (Sorotan Anak: Egg station, roti panggang, bubur/lauk hangat ringan, dan buah segar.)", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh", "isFreeOgoh": true, "amenities": "Kuliner Bypass Jimbaran & Taman Griya, minimarket 100 m, laundry dekat; aman banjir", "specialNote": "Wajib mobil ke pantai & terpisah ±25–40 menit dari Kuta/Seminyak", "hasSpecialNote": true, "badges": [["Parkir Basement", "warn"], ["Sarapan ★★★★☆", "ok"], ["Jalan Lebar 2 Arah", "ok"], ["Bebas Ogoh-Ogoh", "ok"], ["Wajib Mobil & Terpisah", "warn"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "basement"}, {"num": 70, "zone": 5, "name": "Grand Whiz Hotel Nusa Dua", "addr": "Kawasan Pariwisata ITDC Nusa Dua", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Grand%20Whiz%20Hotel%20Nusa%20Dua%20Bali", "rating": "4,3/5", "beach": "±4 mnt (±300 m) jalan ke Pantai Nusa Dua (ITDC)", "price": "Rp500rb–700rb/malam", "priceMid": 600, "isSuperHemat": false, "parking": "Non-basement luas (30+ mobil)", "isNonBasement": true, "road": "Kawasan ITDC Nusa Dua (super lebar & aman)", "isWideRoad": true, "kids": "Sangat ramah anak, kolam besar + taman + bebas lalu lintas umum", "isSuperKids": true, "bfast": "★★★★☆ • Lengkap & Variatif — Buffet rapi di kawasan ITDC tenang dengan egg station, lauk Nusantara hangat, bubur, dan buah. (Sorotan Anak: Bubur ayam hangat, egg station, roti panggang, dan buah segar.)", "isFreeBfast": false, "nyepi": "Bebas Ogoh-Ogoh (kawasan ITDC sangat aman, tertib & nyaman saat Nyepi)", "isFreeOgoh": true, "amenities": "Bali Collection 800 m, minimarket & resto di kawasan ITDC; aman banjir", "specialNote": "Terpisah ±25–40 menit berkendara dari Kuta/Seminyak", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★★☆", "ok"], ["Kawasan ITDC Aman", "ok"], ["Terpisah ±25–40 Mnt", "warn"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "non_basement"}, {"num": 71, "zone": 5, "name": "Bali Relaxing Resort & Spa", "addr": "Jl. Pratama No. 62, Tanjung Benoa", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Bali%20Relaxing%20Resort%20%26%20Spa%20Bali", "rating": "4,2/5", "beach": "0 m (Langsung Tepi Pantai Tanjung Benoa)", "price": "Rp550rb–750rb/malam", "priceMid": 650, "isSuperHemat": false, "parking": "Non-basement luas (30+ mobil)", "isNonBasement": true, "road": "Jl. Pratama Tanjung Benoa (2 arah lebar)", "isWideRoad": true, "kids": "Sangat ramah anak, tepi pantai + kolam anak + taman", "isSuperKids": true, "bfast": "★★★★☆ • Lengkap & Variatif — Sarapan langsung menghadap Pantai Tanjung Benoa dengan egg station, lauk lokal hangat, roti, dan buah. (Sorotan Anak: Egg station, roti panggang, hidangan lokal tidak pedas, dan buah segar.)", "isFreeBfast": false, "nyepi": "Ogoh-Ogoh lokal Benoa (sore 7 Mar)", "isFreeOgoh": false, "amenities": "Resto Tanjung Benoa, minimarket 150 m, laundry 200 m; aman banjir", "specialNote": "Terpisah ±25–40 menit berkendara dari Kuta/Seminyak", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★★☆", "ok"], ["Tepi Pantai & Taman", "ok"], ["Terpisah ±25–40 Mnt", "warn"]], "isNearBeach": true, "bfastTier": "lengkap", "parkingCategory": "non_basement"}, {"num": 72, "zone": 5, "name": "Jimbaran Bay Beach Resort & Spa", "addr": "Jl. Pantai Kedonganan No. 88, Jimbaran", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Jimbaran%20Bay%20Beach%20Resort%20%26%20Spa%20Bali", "rating": "4,3/5", "beach": "±1 mnt (±80 m) (Seberang Pantai Kedonganan/Jimbaran)", "price": "Rp650rb–850rb/malam", "priceMid": 750, "isSuperHemat": false, "parking": "Basement & valet (20–25 mobil)", "isNonBasement": false, "road": "Jl. Pantai Kedonganan (2 arah sedang)", "isWideRoad": false, "kids": "Ramah anak, kolam anak, sebelah pusat seafood Jimbaran", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Buffet rapi seberang Pantai Kedonganan dengan egg station, lauk Nusantara-Asia hangat, dan buah segar. (Sorotan Anak: Egg station, roti panggang, lauk hangat ringan, dan buah potong segar.)", "isFreeBfast": false, "nyepi": "Dekat Ogoh-Ogoh Kedonganan", "isFreeOgoh": false, "amenities": "Pusat kuliner seafood Jimbaran/Kedonganan, minimarket 150 m, laundry 200 m; aman banjir", "specialNote": "Terpisah ±25–40 menit berkendara dari Kuta/Seminyak", "hasSpecialNote": true, "badges": [["Parkir Basement", "warn"], ["Sarapan ★★★★☆", "ok"], ["Seberang Pantai", "ok"], ["Sebelah Seafood Jimbaran", "ok"], ["Terpisah ±25–40 Mnt", "warn"]], "isNearBeach": true, "bfastTier": "lengkap", "parkingCategory": "basement"}, {"num": 73, "zone": 1, "name": "POP! Hotel Kuta Beach", "addr": "Jl. Kubu Bene, Legian/Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=POP!%20Hotel%20Kuta%20Beach%20Bali", "rating": "4,2/5", "beach": "±3–5 mnt (±220–380 m) jalan ke Pantai Legian/Kuta", "price": "~Rp250rb–350rb/malam", "priceMid": 300, "isSuperHemat": true, "parking": "Non-basement terbatas (±8–12 mobil di halaman depan)", "isNonBasement": true, "road": "Jl. Kubu Bene (gang wisata cukup sempit & ramai)", "isWideRoad": false, "kids": "Kurang cocok balita (kamar eco-kompak, tanpa kolam renang & playground)", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Konsep eco-budget (menu kotak/sederhana berulang); wajib ambil Room Only untuk menginap >2 malam.", "isFreeBfast": false, "nyepi": "Dekat rute Ogoh-Ogoh Padma/Legian", "isFreeOgoh": false, "amenities": "Sangat dekat pantai, warung & minimarket; waspada genangan jalan", "specialNote": "Kamar eco-kompak, tanpa kolam renang & playground, parkir terbatas (±8–12 mobil), serta gang wisata cukup sempit & ramai", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★☆☆☆", "warn"], ["Super Hemat", "ok"], ["Parkir Terbatas", "warn"], ["Tanpa Kolam", "warn"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "non_basement"}, {"num": 74, "zone": 1, "name": "Hotel The Flora Kuta Bali", "addr": "Jl. Bakung Sari, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Hotel%20The%20Flora%20Kuta%20Bali", "rating": "4,2/5", "beach": "±6–8 mnt (±450–600 m) jalan ke Pantai Kuta", "price": "~Rp280rb–380rb/malam", "priceMid": 330, "isSuperHemat": true, "parking": "Non-basement terbatas (±8–10 mobil di depan hotel)", "isNonBasement": true, "road": "Jl. Bakung Sari (1 arah padat sore hari)", "isWideRoad": false, "kids": "Ramah anak (kolam renang outdoor bersih + suasana tenang, tanpa playground)", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Menu pagi sederhana berulang; lebih hemat Room Only dan jajan kuliner pagi sekitar Bakung Sari/Kuta.", "isFreeBfast": false, "nyepi": "Jalur Ogoh-Ogoh Bakung Sari/Kuta", "isFreeOgoh": false, "amenities": "Dekat pusat kuliner Kuta & Kuta Square; relatif aman banjir", "specialNote": "Parkir depan terbatas (±8–10 mobil), Jl. Bakung Sari 1 arah padat sore & jalur Ogoh-Ogoh", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★☆☆☆", "warn"], ["Super Hemat", "ok"], ["1 Arah Padat", "warn"], ["Ramah Anak", "ok"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "non_basement"}, {"num": 75, "zone": 1, "name": "J4 Hotels Legian", "addr": "Jl. Raya Legian, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=J4%20Hotels%20Legian%20Bali", "rating": "4,2/5", "beach": "±8 mnt (±600 m) jalan ke Pantai Kuta/Legian", "price": "~Rp380rb–500rb/malam", "priceMid": 440, "isSuperHemat": false, "parking": "Basement terbatas (±10–15 mobil, akses curam)", "isNonBasement": false, "road": "Jl. Raya Legian (1 arah, macet total malam hari)", "isWideRoad": false, "kids": "Kurang cocok balita (kolam rooftop, dekat area hiburan malam Legian yang berisik)", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Menu buffet dasar rotasi minim; lebih hemat Room Only dibanding membayar biaya tambahan sarapan anak.", "isFreeBfast": false, "nyepi": "Jalur utama pawai Ogoh-Ogoh Jl. Raya Legian", "isFreeOgoh": false, "amenities": "Dikelilingi kafe & minimarket; waspada genangan jalan", "specialNote": "Akses basement curam, kolam rooftop, dekat hiburan malam berisik & jalur utama Ogoh-Ogoh", "hasSpecialNote": true, "badges": [["Parkir Basement", "warn"], ["Sarapan ★★☆☆☆", "warn"], ["Parkir Terbatas", "warn"], ["1 Arah Macet", "warn"], ["Kolam Rooftop", "warn"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "basement"}, {"num": 76, "zone": 1, "name": "Solia Legian Bali", "addr": "Jl. Sriwijaya, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Solia%20Legian%20Bali", "rating": "4,3/5", "beach": "±5 mnt (±380 m) jalan ke Pantai Legian", "price": "~Rp420rb–560rb/malam", "priceMid": 490, "isSuperHemat": false, "parking": "Basement & area depan terbatas (±12–15 mobil, dibantu valet)", "isNonBasement": false, "road": "Jl. Sriwijaya (jalan wisata cukup ramai)", "isWideRoad": false, "kids": "Ramah anak (kolam outdoor + rooftop bar, kamar modern bersih, tanpa playground)", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet rapi pilihan dasar nasi/mie, telur, sosis/ayam, roti, dan buah; rotasi terbatas untuk 10 malam.", "isFreeBfast": false, "nyepi": "Dekat jalur Ogoh-Ogoh Legian/Melasti", "isFreeOgoh": false, "amenities": "Banyak warung makan & minimarket; jalan sekitar kadang tergenang", "specialNote": "Parkir terbatas (±12–15 mobil, valet) & jalan sekitar kadang tergenang", "hasSpecialNote": true, "badges": [["Parkir Basement", "warn"], ["Sarapan ★★★☆☆", "neutral"], ["Parkir Terbatas", "warn"], ["Ramah Anak", "ok"], ["Dekat Pantai", "ok"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "basement"}, {"num": 77, "zone": 1, "name": "The ONE Legian", "addr": "Jl. Raya Legian, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=The%20ONE%20Legian%20Bali", "rating": "4,3/5", "beach": "±8 mnt (±600 m) jalan ke Pantai Kuta/Legian", "price": "~Rp450rb–620rb/malam", "priceMid": 535, "isSuperHemat": false, "parking": "Basement terbatas (±15–20 mobil)", "isNonBasement": false, "road": "Jl. Raya Legian (1 arah, macet sore–malam)", "isWideRoad": false, "kids": "Ramah anak (2 kolam renang termasuk garden pool + sky pool, tanpa playground)", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet standar hotel kota dengan menu dasar Nusantara-Barat bersih, rotasi lauk cenderung berulang.", "isFreeBfast": false, "nyepi": "Jalur utama pawai Ogoh-Ogoh Jl. Raya Legian", "isFreeOgoh": false, "amenities": "Banyak resto & minimarket; waspada genangan jalan", "specialNote": "Jl. Raya Legian 1 arah macet sore–malam & jalur utama Ogoh-Ogoh", "hasSpecialNote": true, "badges": [["Parkir Basement", "warn"], ["Sarapan ★★★☆☆", "neutral"], ["1 Arah Macet", "warn"], ["2 Kolam Renang", "ok"], ["Jalur Utama Ogoh-Ogoh", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "basement"}, {"num": 78, "zone": 1, "name": "Sun Island Hotel & Spa Kuta", "addr": "Jl. Kartika Plaza, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Sun%20Island%20Hotel%20%26%20Spa%20Kuta%20Bali", "rating": "4,3/5", "beach": "±3–5 mnt (±220–380 m) jalan ke Pantai Jerman / Waterbom", "price": "~Rp500rb–680rb/malam", "priceMid": 590, "isSuperHemat": false, "parking": "Basement & area depan (±20–25 mobil)", "isNonBasement": false, "road": "Jl. Kartika Plaza (jalan utama lebar, akses mobil mudah)", "isWideRoad": true, "kids": "Ramah anak (kolam outdoor + bagian anak + taman kecil, tepat depan Waterbom Bali)", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Buffet rapi tepat depan Waterbom dengan egg station, lauk hangat Asia-Nusantara, dan buah segar. (Sorotan Anak: Egg station, roti panggang, mie/lauk hangat ringan, dan buah segar.)", "isFreeBfast": false, "nyepi": "Jalur utama parade besar Kartika Plaza", "isFreeOgoh": false, "amenities": "Sebelah Discovery Mall & kuliner Tuban; relatif aman banjir", "specialNote": "Jalur utama parade besar Ogoh-Ogoh Kartika Plaza (akses jalan & lokasi sangat strategis)", "hasSpecialNote": true, "badges": [["Parkir Basement", "warn"], ["Sarapan ★★★★☆", "ok"], ["Jalan Lebar", "ok"], ["Ramah Anak", "ok"], ["Jalur Utama Ogoh-Ogoh", "warn"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "basement"}, {"num": 79, "zone": 1, "name": "The Akmani Legian", "addr": "Jl. Raya Legian, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=The%20Akmani%20Legian%20Bali", "rating": "4,4/5", "beach": "±8 mnt (±600 m) jalan ke Pantai Kuta/Legian", "price": "~Rp550rb–720rb/malam", "priceMid": 635, "isSuperHemat": false, "parking": "Basement (±15–20 mobil, tersedia valet)", "isNonBasement": false, "road": "Jl. Raya Legian (1 arah, padat sore–malam)", "isWideRoad": false, "kids": "Ramah anak (kolam renang taman + rooftop pool, kamar modern & luas, tanpa playground)", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Buffet rapi dengan egg station, pilihan menu Western & Indonesia hangat, roti panggang, dan buah. (Sorotan Anak: Egg station, roti panggang/pastry, sereal, dan buah potong segar.)", "isFreeBfast": false, "nyepi": "Jalur utama pawai Ogoh-Ogoh Jl. Raya Legian", "isFreeOgoh": false, "amenities": "Dikelilingi kafe & minimarket; waspada genangan jalan", "specialNote": "Jl. Raya Legian 1 arah padat sore–malam & jalur utama Ogoh-Ogoh", "hasSpecialNote": true, "badges": [["Parkir Basement", "warn"], ["Sarapan ★★★★☆", "ok"], ["1 Arah Macet", "warn"], ["Kamar Luas & Kolam", "ok"], ["Jalur Utama Ogoh-Ogoh", "warn"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "basement"}, {"num": 80, "zone": 3, "name": "J Hotel Kuta by Jayakarta", "addr": "Jl. Raya Kuta, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=J%20Hotel%20Kuta%20by%20Jayakarta%20Bali", "rating": "4,2/5", "beach": "±8–10 mnt (±600–750 m) mobil ke Pantai Kuta/Jerman (tidak jalan kaki)", "price": "~Rp280rb–380rb/malam", "priceMid": 330, "isSuperHemat": true, "parking": "Non-basement pelataran depan (±15–20 mobil)", "isNonBasement": true, "road": "Jl. Raya Kuta (jalan raya lebar 2 arah, akses mudah)", "isWideRoad": true, "kids": "Kurang cocok balita (hotel transit/bisnis kompak, tanpa kolam renang & playground)", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Sarapan transit sederhana berulang; lebih hemat Room Only lalu cari makan pagi di koridor Jl. Raya Kuta.", "isFreeBfast": false, "nyepi": "Bukan jalur utama pawai Ogoh-Ogoh kampung", "isFreeOgoh": true, "amenities": "Dekat pusat oleh-oleh Joger & kuliner Raya Kuta; bebas banjir", "specialNote": "Wajib mobil ke pantai & hotel transit kompak tanpa kolam renang/playground", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★☆☆☆", "warn"], ["Wajib Mobil ke Pantai", "warn"], ["Bebas Ogoh-Ogoh", "ok"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "non_basement"}, {"num": 81, "zone": 3, "name": "Bali Kuta Resort", "addr": "Jl. Majapahit / Raya Kuta, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Bali%20Kuta%20Resort%20Bali", "rating": "4,1/5", "beach": "±10 mnt (±750 m) mobil ke Pantai Kuta (tidak jalan kaki)", "price": "~Rp380rb–520rb/malam", "priceMid": 450, "isSuperHemat": false, "parking": "Basement & area parkir gedung luas (±30+ mobil)", "isNonBasement": false, "road": "Jl. Majapahit / Raya Kuta (jalan lebar, mudah manuver)", "isWideRoad": true, "kids": "Ramah anak (kolam renang lagoon besar + bagian anak + kamar tipe Suite luas cocok Nyepi)", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet standar dengan pilihan nasi/mie goreng, lauk hangat lokal, telur, dan roti.", "isFreeBfast": false, "nyepi": "Bebas jalur pawai Ogoh-Ogoh", "isFreeOgoh": true, "amenities": "Dekat kuliner Jl. Raya Kuta & Patih Jelantik; aman banjir", "specialNote": "Wajib mobil ke pantai (kamar Suite luas & kolam lagoon cocok untuk Nyepi)", "hasSpecialNote": true, "badges": [["Parkir Basement", "warn"], ["Sarapan ★★★☆☆", "neutral"], ["Wajib Mobil ke Pantai", "warn"], ["Bebas Ogoh-Ogoh", "ok"], ["Suite Luas & Lagoon", "ok"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "basement"}, {"num": 82, "zone": 5, "name": "Tijili Benoa", "addr": "Jl. Pratama No. 62, Tanjung Benoa", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Tijili%20Benoa%20Bali", "rating": "4,5/5", "beach": "0 m (Langsung Tepi Pantai Tanjung Benoa)", "price": "Rp700rb–900rb/malam", "priceMid": 800, "isSuperHemat": false, "parking": "Basement & depan (20–25 mobil)", "isNonBasement": false, "road": "Jl. Pratama Tanjung Benoa (2 arah lebar)", "isWideRoad": true, "kids": "Sangat ramah anak, Kids Club/Playground + tepi pantai", "isSuperKids": true, "bfast": "★★★★★ • Mewah & Sangat Lengkap — Restoran tepi pantai Tanjung Benoa dengan buffet warna-warni ramah anak, live egg station, pastry, dan rotasi menu harian. (Sorotan Anak: Buffet warna-warni ramah anak, live egg station, aneka pastry manis, dan buah segar.)", "isFreeBfast": false, "nyepi": "Ogoh-Ogoh lokal Benoa; fasilitas anak sangat ramai saat Nyepi", "isFreeOgoh": false, "amenities": "Resto Tanjung Benoa, minimarket 150 m, laundry 200 m; aman banjir", "specialNote": "Catatan khusus: Kolam & playground sangat penuh saat Nyepi; terpisah ±25–40 menit dari Kuta/Seminyak", "hasSpecialNote": true, "badges": [["Parkir Basement", "warn"], ["Sarapan ★★★★★", "ok"], ["Kids Club & Tepi Pantai", "ok"], ["Jalan Lebar 2 Arah", "ok"], ["Penuh Saat Nyepi", "warn"]], "isNearBeach": true, "bfastTier": "mewah", "parkingCategory": "basement"}, {"num": 83, "zone": 5, "name": "Blue Point Resort and Spa", "addr": "Jl. Pantai Suluban, Pecatu/Uluwatu", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Blue%20Point%20Resort%20and%20Spa%20Bali", "rating": "4,2/5", "beach": "±2 mnt jalan (akses tebing Pantai Suluban/Blue Point, terpisah ±45–60 mnt (±3380–4500 m) mobil dari Kuta)", "price": "~Rp650rb–950rb/malam", "priceMid": 800, "isSuperHemat": false, "parking": "Non-basement terbuka luas (±30+ mobil)", "isNonBasement": true, "road": "Jl. Pantai Suluban, Pecatu/Uluwatu (jalan berbukit & banyak anak tangga di resor)", "isWideRoad": false, "kids": "Kurang cocok balita (resor tebing dengan banyak tangga curam, kolam infinity menghadap tebing laut)", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Pemandangan tebing laut Suluban dramatis, namun variasi buffet tergolong standar menengah.", "isFreeBfast": false, "nyepi": "Jauh dari keramaian pawai Ogoh-Ogoh kota; suasana sangat tenang saat Nyepi", "isFreeOgoh": true, "amenities": "Banyak kafe tebing Uluwatu; 100% bebas banjir", "specialNote": "Terpisah ±45–60 mnt mobil dari Kuta, jalan berbukit & banyak anak tangga curam di resor", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Area Uluwatu", "neutral"], ["Bebas Ogoh-Ogoh", "ok"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 84, "zone": 1, "name": "Hotel ZIA Bali - Kuta", "addr": "Jl. Ciung Wanara / Bakung Sari, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Hotel%20ZIA%20Bali%20Kuta%20Bali", "rating": "4,4/5", "beach": "±8–10 mnt jalan ke Pantai Kuta / Beachwalk", "price": "~Rp380rb–520rb/malam", "priceMid": 450, "isSuperHemat": false, "parking": "Non-basement di halaman depan & samping (±15–20 mobil, dibantu sekuriti)", "isNonBasement": true, "road": "Jl. Ciung Wanara / Bakung Sari (jalan wisata cukup ramai, 1 arah di ujung jalan)", "isWideRoad": false, "kids": "Ramah anak (kolam renang rooftop dengan pemandangan + bagian anak + kamar bersih & modern)", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet modern kompak dengan pilihan nasi/mie goreng, telur, lauk ayam, dan roti.", "isFreeBfast": false, "nyepi": "Dekat jalur Ogoh-Ogoh Bakung Sari/Kuta", "isFreeOgoh": false, "amenities": "Sangat dekat pusat kuliner Kuta & minimarket; aman dari banjir parkir bawah tanah", "specialNote": "Jl. Ciung Wanara / Bakung Sari cukup ramai & 1 arah di ujung jalan; kolam di rooftop", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Ramah Anak", "ok"], ["1 Arah / Ramai", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 85, "zone": 1, "name": "Grand Ixora Kuta Resort", "addr": "Jl. Kartika Plaza No. 92, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Grand%20Ixora%20Kuta%20Resort%20Bali", "rating": "4,4/5", "beach": "±5–7 mnt jalan ke Pantai Jerman / Lippo Mall Kuta", "price": "~Rp450rb–620rb/malam", "priceMid": 535, "isSuperHemat": false, "parking": "Basement & area depan (±20–25 mobil, akses cukup nyaman)", "isNonBasement": false, "road": "Jl. Kartika Plaza No. 92 (jalan utama lebar 2 arah)", "isWideRoad": true, "kids": "Sangat ramah anak (kolam renang luas + kolam anak + taman asri + kamar modern bersih)", "isSuperKids": true, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet rapi dekat kolam; pilihan lauk Nusantara standar, telur, bubur, dan roti.", "isFreeBfast": false, "nyepi": "Jalur utama parade besar Kartika Plaza", "isFreeOgoh": false, "amenities": "Sebelah Lippo Mall Kuta & banyak warung lokal Tuban; aman banjir", "specialNote": "Jalur utama parade besar Ogoh-Ogoh Kartika Plaza", "hasSpecialNote": true, "badges": [["Parkir Basement", "warn"], ["Sarapan ★★★☆☆", "neutral"], ["Jalan Lebar", "ok"], ["Sangat Ramah Anak", "ok"], ["Jalur Utama Ogoh-Ogoh", "warn"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "basement"}, {"num": 86, "zone": 1, "name": "Natya Hotel Kuta", "addr": "Jl. Bypass Ngurah Rai No. 99X, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Natya%20Hotel%20Kuta%20Bali", "rating": "4,2/5", "beach": "±8–10 mnt mobil ke Pantai Kuta (tidak bisa jalan kaki)", "price": "~Rp350rb–480rb/malam", "priceMid": 415, "isSuperHemat": false, "parking": "Non-basement pelataran depan/samping (±15–20 mobil)", "isNonBasement": true, "road": "Jl. Bypass Ngurah Rai No. 99X (jalan raya besar 2 arah, akses mobil mudah)", "isWideRoad": true, "kids": "Ramah anak (kolam renang outdoor bersih + area anak, tanpa playground)", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal — Buffet ringkas dengan lauk hangat Nusantara dasar, telur, roti, dan buah.", "isFreeBfast": false, "nyepi": "Bebas jalur pawai Ogoh-Ogoh kampung", "isFreeOgoh": true, "amenities": "Dekat Mall Bali Galeria, minimarket & tempat makan; bebas banjir", "specialNote": "Wajib mobil ke pantai (tidak bisa jalan kaki)", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Wajib Mobil ke Pantai", "warn"], ["Bebas Ogoh-Ogoh", "ok"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 87, "zone": 2, "name": "Primera Hotel Seminyak", "addr": "Jl. Petitenget No. 88, Seminyak", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Primera%20Hotel%20Seminyak%20Bali", "rating": "4,2/5", "beach": "±7–10 mnt mobil ke Pantai Petitenget/Batu Belig (±20 mnt jalan kaki)", "price": "~Rp330rb–450rb/malam", "priceMid": 390, "isSuperHemat": false, "parking": "Non-basement sangat terbatas (±8–12 mobil di halaman depan)", "isNonBasement": true, "road": "Jl. Petitenget No. 88 (jalan 2 arah, sering padat sore hari)", "isWideRoad": false, "kids": "Ramah anak (kolam renang outdoor bersih, kamar modern rapi, tanpa playground)", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Sarapan fungsional sederhana; lebih hemat Room Only karena sepanjang Jl. Petitenget penuh kafe pagi.", "isFreeBfast": false, "nyepi": "Dekat rute Ogoh-Ogoh Petitenget/Kerobokan", "isFreeOgoh": false, "amenities": "Banyak kafe, resto & minimarket sepanjang Petitenget; titik hotel aman banjir", "specialNote": "Parkir sangat terbatas (±8–12 mobil), wajib mobil ke pantai & Jl. Petitenget sering padat sore hari", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★☆☆☆", "warn"], ["Parkir Terbatas", "warn"], ["Wajib Mobil ke Pantai", "warn"], ["Padat Sore", "warn"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "non_basement"}, {"num": 88, "zone": 2, "name": "d'primahotel Petitenget", "addr": "Jl. Petitenget / Kerobokan, Seminyak", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=d%27primahotel%20Petitenget%20Bali", "rating": "4,4/5", "beach": "±7–10 mnt mobil ke Pantai Petitenget/Batu Belig (±20–25 mnt jalan kaki)", "price": "~Rp380rb–520rb/malam", "priceMid": 450, "isSuperHemat": false, "parking": "Non-basement & area parkir gedung (±15–20 mobil, lebih lega dibanding cabang Kayu Jati)", "isNonBasement": true, "road": "Jl. Petitenget / Kerobokan (jalan utama 2 arah lebar, mudah akses mobil)", "isWideRoad": true, "kids": "Ramah anak (kolam renang outdoor bersih + kamar modern, tanpa playground)", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal (Halal-Friendly) — Buffet standar rapi dengan hidangan hangat lokal dasar, telur, bubur, dan roti.", "isFreeBfast": false, "nyepi": "Bukan jalur pawai utama Oberoi (lebih kondusif saat Ogoh-Ogoh); Nyepi aktivitas di kamar & kolam", "isFreeOgoh": true, "amenities": "Banyak kafe, resto & minimarket sepanjang Petitenget; titik hotel aman banjir", "specialNote": "Wajib mobil ke pantai (±20–25 mnt jalan kaki)", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Jalan Lebar 2 Arah", "ok"], ["Wajib Mobil ke Pantai", "warn"], ["Bebas Ogoh-Ogoh", "ok"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 89, "zone": 2, "name": "NIMS Hotel Seminyak (Ex Hotel Santika Seminyak)", "addr": "Jl. Sunset Road No. 17, Seminyak", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=NIMS%20Hotel%20Seminyak%20Bali", "rating": "4,3/5", "beach": "±10 mnt mobil ke Pantai Double Six/Seminyak (tidak jalan kaki)", "price": "Rp308rb–668rb/malam", "priceMid": 450, "isSuperHemat": true, "parking": "Basement & pelataran depan (±20–25 mobil)", "isNonBasement": false, "road": "Jl. Sunset Road No. 17 (jalan raya 4 lajur super lebar, anti macet gang)", "isWideRoad": true, "kids": "Ramah anak (kolam rooftop bersih, standar pelayanan Santika sangat ramah keluarga, sarapan variatif)", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Unggul pada masakan Nusantara/tradisional khas grup Santika (bubur, jamu, lauk rumahan) ditambah egg station. (Sorotan Anak: Bubur ayam/tradisional hangat, egg station, kue tradisional ringan, dan buah segar.)", "isFreeBfast": false, "nyepi": "Bebas jalur pawai Ogoh-Ogoh", "isFreeOgoh": true, "amenities": "Banyak restoran & minimarket di Sunset Road; lokasi tinggi bebas banjir", "specialNote": "Wajib mobil ke pantai (tidak jalan kaki) & kolam di rooftop", "hasSpecialNote": true, "badges": [["Parkir Basement", "warn"], ["Sarapan ★★★★☆", "ok"], ["Jalan Lebar 2 Arah", "ok"], ["Wajib Mobil ke Pantai", "warn"], ["Bebas Ogoh-Ogoh", "ok"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "basement"}, {"num": 90, "zone": 3, "name": "d'primahotel Kuta", "addr": "Jl. Raya Kuta / Tuban, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=d%27primahotel%20Kuta%20Bali", "rating": "4,3/5", "beach": "±8–10 mnt mobil ke Pantai Kuta/Jerman (tidak jalan kaki)", "price": "~Rp320rb–450rb/malam", "priceMid": 385, "isSuperHemat": false, "parking": "Non-basement pelataran depan/samping (±15–20 mobil)", "isNonBasement": true, "road": "Jl. Raya Kuta / Tuban (jalan raya besar 2 arah, anti macet gang sempit)", "isWideRoad": true, "kids": "Ramah anak (kolam outdoor bersih + kamar modern rapi, tanpa playground)", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal (Halal-Friendly) — Buffet standar bersih dengan menu Nusantara dasar, telur, bubur, dan roti tawar.", "isFreeBfast": false, "nyepi": "Bebas jalur pawai Ogoh-Ogoh kampung", "isFreeOgoh": true, "amenities": "Dekat pusat oleh-oleh Joger, kuliner Raya Kuta & bandara; bebas banjir", "specialNote": "Wajib mobil ke pantai (tidak jalan kaki)", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Jalan Lebar 2 Arah", "ok"], ["Wajib Mobil ke Pantai", "warn"], ["Bebas Ogoh-Ogoh", "ok"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 91, "zone": 3, "name": "Everyday Smart Hotel Kuta Central", "addr": "Jl. Patih Jelantik, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Everyday%20Smart%20Hotel%20Kuta%20Central%20Bali", "rating": "4,1/5", "beach": "±8–12 mnt mobil ke Pantai Kuta/Double Six (tidak jalan kaki)", "price": "~Rp220rb–350rb/malam", "priceMid": 285, "isSuperHemat": true, "parking": "Non-basement pelataran depan/samping (±15–20 mobil)", "isNonBasement": true, "road": "Jl. Patih Jelantik (jalan raya lebar 2 arah, mudah akses mobil)", "isWideRoad": true, "kids": "Kurang cocok balita/Nyepi (kamar kompak ±16–18 m², tanpa kolam renang & playground)", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Menu budget dasar berulang tiap hari; lebih hemat Room Only karena dikelilingi warung murah Patih Jelantik.", "isFreeBfast": false, "nyepi": "Bebas jalur pawai Ogoh-Ogoh", "isFreeOgoh": true, "amenities": "Banyak warung murah, minimarket & laundry di Patih Jelantik/Dewi Sri; waspada genangan jalan saat hujan deras", "specialNote": "Wajib mobil ke pantai & kamar kompak ±16–18 m² tanpa kolam renang/playground (kurang cocok untuk Nyepi)", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★☆☆☆", "warn"], ["Super Hemat", "ok"], ["Jalan Lebar 2 Arah", "ok"], ["Wajib Mobil ke Pantai", "warn"], ["Tanpa Kolam", "warn"], ["Bebas Ogoh-Ogoh", "ok"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "non_basement"}, {"num": 92, "zone": 3, "name": "Rhadana Kuta Bali", "addr": "Jl. Raya Kuta, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Rhadana%20Kuta%20Bali", "rating": "4,5/5", "beach": "±8–10 mnt mobil ke Pantai Kuta/Jerman (tidak jalan kaki)", "price": "~Rp380rb–550rb/malam", "priceMid": 465, "isSuperHemat": false, "parking": "Non-basement pelataran depan/samping (±15–20 mobil, dibantu sekuriti)", "isNonBasement": true, "road": "Jl. Raya Kuta (jalan raya lebar 2 arah, mudah akses mobil)", "isWideRoad": true, "kids": "Ramah anak (kolam outdoor + area anak, kamar tematik penuh warna, hotel ramah keluarga/halal, tanpa playground)", "isSuperKids": false, "bfast": "★★★☆☆ • Menengah / Pas di Lidah Lokal (100% Halal) — Hotel ramah keluarga & halal dengan masakan Nusantara/rumahan autentik pas di lidah anak.", "isFreeBfast": false, "nyepi": "Bebas jalur pawai Ogoh-Ogoh", "isFreeOgoh": true, "amenities": "Persis seberang Joger Kuta, banyak resto lokal, minimarket & laundry; lokasi tinggi bebas banjir", "specialNote": "Wajib mobil ke pantai (hotel ramah keluarga & halal di seberang Joger Kuta)", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★☆☆", "neutral"], ["Jalan Lebar 2 Arah", "ok"], ["Wajib Mobil ke Pantai", "warn"], ["Bebas Ogoh-Ogoh", "ok"]], "isNearBeach": false, "bfastTier": "menengah", "parkingCategory": "non_basement"}, {"num": 93, "zone": 3, "name": "Cross Vibe Paasha Atelier Bali Kuta", "addr": "Jl. Raya Kuta, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Cross%20Vibe%20Paasha%20Atelier%20Bali%20Kuta", "rating": "4,5/5", "beach": "±8–10 mnt mobil ke Pantai Kuta/Legian (tidak jalan kaki)", "price": "~Rp420rb–600rb/malam", "priceMid": 510, "isSuperHemat": false, "parking": "Basement & pelataran depan (±20–25 mobil)", "isNonBasement": false, "road": "Jl. Raya Kuta (jalan raya lebar 2 arah, anti macet gang sempit)", "isWideRoad": true, "kids": "Ramah anak (kolam rooftop + bagian anak, kamar modern luas ±28–32 m², tanpa playground)", "isSuperKids": false, "bfast": "★★★★☆ • Lengkap & Variatif — Buffet modern dengan egg station, variasi hidangan Asia & Barat rapi, pastry, dan buah. (Sorotan Anak: Egg station, aneka pastry hangat, roti panggang, dan buah potong segar.)", "isFreeBfast": false, "nyepi": "Bebas jalur pawai Ogoh-Ogoh", "isFreeOgoh": true, "amenities": "Dikelilingi pusat kuliner Raya Kuta, toko oleh-oleh & minimarket; bebas banjir", "specialNote": "Wajib mobil ke pantai & kolam di rooftop (kamar luas ±28–32 m²)", "hasSpecialNote": true, "badges": [["Parkir Basement", "warn"], ["Sarapan ★★★★☆", "ok"], ["Jalan Lebar 2 Arah", "ok"], ["Wajib Mobil ke Pantai", "warn"], ["Bebas Ogoh-Ogoh", "ok"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "basement"}, {"num": 94, "zone": 1, "name": "Yan's House Hotel", "addr": "Jl. Kartika Plaza, Kuta", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Yan%27s%20House%20Hotel%20Kuta%20Bali", "rating": "4,4/5", "beach": "±3–5 mnt jalan kaki ke Pantai Kuta (seberang Discovery Mall & Waterbom)", "price": "~Rp480rb–680rb/malam", "priceMid": 580, "isSuperHemat": false, "parking": "Non-basement pelataran depan terbatas (±8–12 mobil, dibantu sekuriti/valet)", "isNonBasement": true, "road": "Jl. Kartika Plaza (jalan utama lebar 2 arah, mudah akses mobil)", "isWideRoad": true, "kids": "Ramah anak (kolam outdoor asri di tengah hotel + kamar tematik unik & luas, tanpa playground)", "isSuperKids": false, "bfast": "★★★★☆ • Menengah / Lengkap — Buffet & menu pilihan rapi di restoran hotel (Sarapan Anak 6 Thn: Batas gratis ≤ 5 thn; usia 6 thn kena tambahan ±Rp60rb–75rb/hari).", "isFreeBfast": false, "nyepi": "Jalur utama parade besar Ogoh-Ogoh Kartika Plaza (seru ditonton dari depan hotel)", "isFreeOgoh": false, "amenities": "Sebelah pusat kuliner, mal & minimarket; aman banjir", "specialNote": "Parkir pelataran depan terbatas (±8–12 mobil, dibantu sekuriti/valet) & jalur utama parade besar Ogoh-Ogoh Kartika Plaza", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★★★☆", "ok"], ["Parkir Terbatas", "warn"], ["Jalan Lebar 2 Arah", "ok"], ["Jalur Utama Ogoh-Ogoh", "warn"]], "isNearBeach": false, "bfastTier": "lengkap", "parkingCategory": "non_basement"}];
+let pickedSet = new Set(Array.isArray(window.__BAKED_PICKED__) ? window.__BAKED_PICKED__.map(Number) : []);
+const chips = { isNearBeach: false, isSuperKids: false, isWideRoad: false, isSuperHemat: false, isFreeOgoh: false, hasSpecialNote: false };
+
+function toggleChip(btn) {
+  const key = btn.dataset.f;
+  chips[key] = !chips[key];
+  btn.classList.toggle('active', chips[key]);
+  renderGrid();
+}
+
+function resetFilters() {
+  document.getElementById('qInput').value = '';
+  document.getElementById('zoneSelect').value = 'all';
+  document.getElementById('parkingFilter').value = 'all';
+  document.getElementById('bfastFilter').value = 'all';
+  document.getElementById('onlyPicked').checked = false;
+  Object.keys(chips).forEach(k => chips[k] = false);
+  document.querySelectorAll('#chipBar .pill').forEach(b => b.classList.remove('active'));
+  renderGrid();
+}
+
+function togglePick(num, checked) {
+  const n = Number(num);
+  if (checked) pickedSet.add(n); else pickedSet.delete(n);
+  updatePickedBadge();
+  const card = document.getElementById('hotel-card-' + n);
+  if (card) card.classList.toggle('is-picked', checked);
+  if (document.getElementById('onlyPicked').checked) renderGrid();
+}
+
+function updatePickedBadge() {
+  document.getElementById('pickedBadge').textContent = 'Masuk Kriteria: ' + pickedSet.size;
+}
+
+function renderGrid() {
+  const q = document.getElementById('qInput').value.trim().toLowerCase();
+  const zoneVal = document.getElementById('zoneSelect').value;
+  const parkVal = document.getElementById('parkingFilter').value;
+  const bfVal = document.getElementById('bfastFilter').value;
+  const onlyPicked = document.getElementById('onlyPicked').checked;
+  const container = document.getElementById('gridContainer');
+  container.innerHTML = '';
+
+  let shown = 0;
+  const targetZones = zoneVal === 'all' ? ZONES : ZONES.filter(z => String(z.id) === zoneVal);
+
+  targetZones.forEach(z => {
+    const rows = HOTELS.filter(h => {
+      if (Number(h.zone) !== Number(z.id)) return false;
+      if (onlyPicked && !pickedSet.has(Number(h.num))) return false;
+      if (parkVal !== 'all' && h.parkingCategory !== parkVal) return false;
+      if (bfVal !== 'all' && h.bfastTier !== bfVal) return false;
+      if (chips.isNearBeach && !h.isNearBeach) return false;
+      if (chips.isSuperKids && !h.isSuperKids) return false;
+      if (chips.isWideRoad && !h.isWideRoad) return false;
+      if (chips.isSuperHemat && !h.isSuperHemat) return false;
+      if (chips.isFreeOgoh && !h.isFreeOgoh) return false;
+      if (chips.hasSpecialNote && !h.hasSpecialNote) return false;
+      if (q) {
+        const hay = `${h.num} ${h.name} ${h.addr} ${h.parking} ${h.beach} ${h.bfast} ${h.specialNote}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    if (!rows.length) return;
+    shown += rows.length;
+
+    const sec = document.createElement('section');
+    sec.className = 'zone-section';
+    sec.innerHTML = `
+      <div class="zone-banner"><h2>${z.title}</h2><p>${z.subtitle}</p></div>
+      <div class="zone-cards-grid">
+        ${rows.map(h => {
+          const isPicked = pickedSet.has(Number(h.num));
+          const badges = Array.isArray(h.badges) ? h.badges : [];
+          return `
+            <article class="hotel-card ${isPicked ? 'is-picked' : ''}" id="hotel-card-${h.num}">
+              <div class="card-top">
+                <div>
+                  <a class="hotel-link" href="${h.mapsUrl}" target="_blank" rel="noopener noreferrer">#${h.num} • ${h.name}</a>
+                  <div class="hotel-meta">${h.addr || '-'}</div>
+                </div>
+                <label style="font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                  <input type="checkbox" ${isPicked ? 'checked' : ''} onchange="togglePick(${h.num}, this.checked)">
+                  <span>Kriteria</span>
+                </label>
+              </div>
+              <div class="card-badges">
+                <span class="badge-tag b-neutral">★ ${h.rating || '4,2/5'}</span>
+                ${badges.map(([lbl, cls]) => `<span class="badge-tag ${cls === 'warn' ? 'b-warn' : 'b-ok'}">${lbl}</span>`).join('')}
+              </div>
+              <div class="summary-strip"><b>Harga:</b> ${h.price || '-'} • <b>Pantai:</b> ${h.beach || '-'}</div>
+              <div class="info-grid">
+                <div><b>Parkir:</b> ${h.parking || '-'}</div>
+                <div><b>Jalan:</b> ${h.road || '-'}</div>
+                <div><b>Anak:</b> ${h.kids || '-'}</div>
+                <div><b>Sarapan:</b> ${h.bfast || '-'}</div>
+                <div><b>Nyepi:</b> ${h.nyepi || '-'}</div>
+                <div><b>Sekitar:</b> ${h.amenities || '-'}</div>
+              </div>
+              ${h.specialNote ? `<div class="note-box"><b>Catatan:</b> ${h.specialNote}</div>` : ''}
+              <div class="card-footer-actions">
+                <span class="status-text">Zona ${h.zone}</span>
+                <button type="button" class="btn" onclick="openHotelModal(${h.num})">Edit Pop-up</button>
+              </div>
+            </article>
+          `;
+        }).join('')}
+      </div>
+    `;
+    container.appendChild(sec);
+  });
+
+  document.getElementById('countBadge').textContent = `${shown} dari ${HOTELS.length} hotel`;
+  updatePickedBadge();
+}
+
+function openHotelModal(num = null) {
+  const modal = document.getElementById('hotelModal');
+  const form = document.getElementById('hotelForm');
+  form.reset();
+  document.getElementById('modalStatus').textContent = '';
+
+  if (num !== null) {
+    const h = HOTELS.find(item => Number(item.num) === Number(num));
+    if (h) {
+      document.getElementById('modalTitle').textContent = `Edit Hotel #${h.num} — ${h.name}`;
+      document.getElementById('fNum').value = h.num;
+      document.getElementById('fZone').value = h.zone;
+      document.getElementById('fName').value = h.name || '';
+      document.getElementById('fAddr').value = h.addr || '';
+      document.getElementById('fMapsUrl').value = h.mapsUrl || '';
+      document.getElementById('fRating').value = h.rating || '4,2/5';
+      document.getElementById('fPrice').value = h.price || '';
+      document.getElementById('fParkingCat').value = h.parkingCategory || 'non_basement';
+      document.getElementById('fBfastTier').value = h.bfastTier || 'menengah';
+      document.getElementById('fParking').value = h.parking || '';
+      document.getElementById('fBeach').value = h.beach || '';
+      document.getElementById('fRoad').value = h.road || '';
+      document.getElementById('fKids').value = h.kids || '';
+      document.getElementById('fBfast').value = h.bfast || '';
+      document.getElementById('fNyepi').value = h.nyepi || '';
+      document.getElementById('fAmenities').value = h.amenities || '';
+      document.getElementById('fBadges').value = Array.isArray(h.badges) ? h.badges.map(b => b[0]).join(', ') : '';
+      document.getElementById('fNote').value = h.specialNote || '';
+      document.getElementById('fNearBeach').checked = Boolean(h.isNearBeach);
+      document.getElementById('fSuperKids').checked = Boolean(h.isSuperKids);
+      document.getElementById('fWideRoad').checked = Boolean(h.isWideRoad);
+      document.getElementById('fFreeOgoh').checked = Boolean(h.isFreeOgoh);
+      document.getElementById('fPicked').checked = pickedSet.has(Number(h.num));
+    }
+  } else {
+    const nextNum = HOTELS.reduce((m, x) => Math.max(m, Number(x.num) || 0), 0) + 1;
+    document.getElementById('modalTitle').textContent = `Tambah Hotel Baru (#${nextNum})`;
+    document.getElementById('fNum').value = nextNum;
+  }
+
+  modal.classList.add('open');
+}
+
+function closeHotelModal() {
+  document.getElementById('hotelModal').classList.remove('open');
+}
+
+
+const UPPER_WORDS = new Set(['bali', 'kuta', 'legian', 'seminyak', 'canggu', 'ubud', 'nusa', 'dua', 'jimbaran', 'uluwatu', 'sanur', 'tuban', 'denpasar', 'itdc', 'bbq', 'spa', 'vii', 'iii', 'ii', 'iv', 'v', 'vi', 'x', 'xx', 'xl', 'rth']);
+const KEEP_LOWER = new Set(['di', 'ke', 'dari', 'dan', 'atau', 'yang', 'by', 'of', 'the', 'and', 'at', 'in', 'on', 'to', 'for']);
+
+function toProperCaseSmart(str) {
+  const raw = String(str || '').trim();
+  if (!raw) return '';
+  return raw.replace(/\([^)]*\)|\S+/g, (tok, _p, offset) => {
+    if (tok.startsWith('(') && tok.endsWith(')')) return tok; // pertahankan casing dalam kurung
+    const lower = tok.toLowerCase();
+    if (/^jl\.?$/i.test(tok)) return 'Jl.';
+    if (/^no\.?$/i.test(tok)) return 'No.';
+    if (/^(d'prima|d'primahotel)$/i.test(lower)) return "d'primahotel";
+    if (offset > 0 && KEEP_LOWER.has(lower)) return lower;
+    return tok.split(/([-/])/).map(part => {
+      if (part === '-' || part === '/') return part;
+      if (!part) return '';
+      if (/^d'/i.test(part)) return "d'" + part.slice(2).toLowerCase();
+      return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+    }).join('');
+  });
+}
+
+function formatPriceRange(input) {
+  const raw = String(input || '').trim();
+  if (!raw) return '';
+  const hasTilde = raw.startsWith('~');
+  const suffixMatch = raw.match(/(\/\s*(?:malam| malam|night|hari).*)$/i);
+  const suffix = suffixMatch ? suffixMatch[1].replace(/^\/\s*/, '/') : '/malam';
+  const core = raw.replace(/^~?\s*(?:rp)?/i, '').replace(/\/.*$/, '').trim();
+  const nums = core.match(/\d+(?:[.,]\d+)?/g);
+  if (!nums || !nums.length) return raw;
+  const norm = n => {
+    const val = Number(String(n).replace(',', '.'));
+    if (Number.isNaN(val)) return n;
+    if (val >= 1000000) return (val / 1000000).toString().replace('.', ',') + 'jt';
+    if (val >= 1000 && !/rb|k|jt/i.test(raw)) return Math.round(val / 1000) + 'rb';
+    return String(n).replace('.', ',');
+  };
+  const unit = /jt/i.test(raw) ? 'jt' : 'rb';
+  const a = norm(nums[0]).replace(/(?:rb|jt)$/i, '');
+  const b = nums[1] ? norm(nums[1]).replace(/(?:rb|jt)$/i, '') : '';
+  const prefix = hasTilde || !/^(?:rp)?\d/i.test(raw) ? '~Rp' : 'Rp';
+  return b ? `${prefix}${a}${unit}–${b}${unit}${suffix}` : `${prefix}${a}${unit}${suffix}`;
+}
+
+async function submitHotelModal(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnSaveModal');
+  const status = document.getElementById('modalStatus');
+  btn.disabled = true;
+  status.textContent = 'Menyimpan ke Google Sheet...';
+
+  const nextNum = HOTELS.reduce((m, x) => Math.max(m, Number(x.num) || 0), 0) + 1;
+  const num = Number(document.getElementById('fNum').value) || nextNum;
+  const nameVal = toProperCaseSmart(document.getElementById('fName').value.trim());
+  const addrVal = toProperCaseSmart(document.getElementById('fAddr').value.trim());
+  const priceVal = formatPriceRange(document.getElementById('fPrice').value.trim());
+  document.getElementById('fName').value = nameVal;
+  document.getElementById('fAddr').value = addrVal;
+  document.getElementById('fPrice').value = priceVal;
+  const mapsVal = document.getElementById('fMapsUrl').value.trim() ||
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${nameVal} ${addrVal} Bali`.trim())}`;
+  const parkingCatVal = document.getElementById('fParkingCat').value;
+  const bfastTierVal = document.getElementById('fBfastTier').value;
+  const starMap = { mewah: '★★★★★', lengkap: '★★★★☆', menengah: '★★★☆☆', sederhana: '★★☆☆☆' };
+  const rawBadges = document.getElementById('fBadges').value.trim();
+  const badgesVal = rawBadges
+    ? rawBadges.split(',').map(s => s.trim()).filter(Boolean).map(lbl => {
+        const low = lbl.toLowerCase();
+        const cls = (low.includes('basement') && !low.includes('non-basement')) || low.includes('sempit') || low.includes('terbatas') || low.includes('★★') || low.includes('macet') || low.includes('1 arah') ? 'warn' : 'ok';
+        return [lbl, cls];
+      })
+    : [
+        [parkingCatVal === 'basement' ? 'Parkir Basement' : 'Parkir Non-Basement', parkingCatVal === 'basement' ? 'warn' : 'ok'],
+        [`Sarapan ${starMap[bfastTierVal] || '★★★☆☆'}`, bfastTierVal === 'sederhana' ? 'warn' : 'ok']
+      ];
+  const noteVal = document.getElementById('fNote').value.trim();
+  const hotel = {
+    num,
+    zone: Number(document.getElementById('fZone').value) || 1,
+    name: nameVal,
+    addr: addrVal,
+    mapsUrl: mapsVal,
+    rating: document.getElementById('fRating').value.trim() || '4,2/5',
+    price: priceVal,
+    parkingCategory: parkingCatVal,
+    bfastTier: bfastTierVal,
+    parking: document.getElementById('fParking').value.trim(),
+    beach: document.getElementById('fBeach').value.trim(),
+    road: document.getElementById('fRoad').value.trim(),
+    kids: document.getElementById('fKids').value.trim(),
+    bfast: document.getElementById('fBfast').value.trim(),
+    nyepi: document.getElementById('fNyepi').value.trim(),
+    amenities: document.getElementById('fAmenities').value.trim(),
+    specialNote: noteVal,
+    hasSpecialNote: Boolean(noteVal),
+    badges: badgesVal,
+    isNearBeach: document.getElementById('fNearBeach').checked,
+    isSuperKids: document.getElementById('fSuperKids').checked,
+    isWideRoad: document.getElementById('fWideRoad').checked,
+    isFreeOgoh: document.getElementById('fFreeOgoh').checked,
+    picked: document.getElementById('fPicked').checked
+  };
+
+  // Update local state immediately so UI reflects change right away
+  const idx = HOTELS.findIndex(x => Number(x.num) === num);
+  if (idx >= 0) HOTELS[idx] = Object.assign({}, HOTELS[idx], hotel);
+  else HOTELS.push(hotel);
+  if (hotel.picked) pickedSet.add(num); else pickedSet.delete(num);
+  renderGrid();
+
+  try {
+    await fetch(SHEET_EXEC_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'upsert', hotel })
+    });
+    status.textContent = 'Terkirim ke Google Sheet.';
+    setTimeout(() => {
+      closeHotelModal();
+      syncFromSheet(true);
+    }, 700);
+  } catch (err) {
+    status.textContent = 'Gagal kirim POST: ' + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function syncFromSheet(nocache = false) {
+  const status = document.getElementById('syncStatus');
+  status.textContent = 'Menyinkronkan...';
+  try {
+    const sep = SHEET_EXEC_URL.includes('?') ? '&' : '?';
+    const url = `${SHEET_EXEC_URL}${sep}nocache=${nocache ? 1 : 0}&_t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const data = await res.json();
+    if (Array.isArray(data.items) && data.items.length && ('parkingCategory' in data.items[0] || 'bfastTier' in data.items[0])) {
+      HOTELS = data.items;
+      const pickedFromSheet = data.items.filter(x => x.picked).map(x => Number(x.num));
+      if (pickedFromSheet.length) pickedSet = new Set(pickedFromSheet);
+      renderGrid();
+      status.textContent = `Sheet synced: ${HOTELS.length} hotel`;
+    } else {
+      renderGrid();
+      status.textContent = `Lokal (${HOTELS.length} hotel) — endpoint belum mengembalikan schema hotel`;
+    }
+  } catch (err) {
+    renderGrid();
+    status.textContent = `Lokal (${HOTELS.length} hotel) — offline/CORS`;
+  }
+}
+
+renderGrid();
+syncFromSheet(false);
+
+['fName', 'fAddr'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('blur', () => { if (el.value.trim()) el.value = toProperCaseSmart(el.value); });
+});
+const fKidsEl = document.getElementById('fKids');
+if (fKidsEl) fKidsEl.addEventListener('blur', () => { if (fKidsEl.value.trim()) fKidsEl.value = toProperCaseSmart(fKidsEl.value); });
+const fPriceEl = document.getElementById('fPrice');
+if (fPriceEl) fPriceEl.addEventListener('blur', () => { if (fPriceEl.value.trim()) fPriceEl.value = formatPriceRange(fPriceEl.value); });
+
+</script>
+</body>
+</html>
