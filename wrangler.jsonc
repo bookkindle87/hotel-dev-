@@ -3,7 +3,7 @@
   "name": "panduan-hotel",
   "compatibility_date": "2026-12-25",
   "assets": {
-    "directory": ".",
+    "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application"
   }
