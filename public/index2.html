@@ -1,1 +1,938 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panduan Hotel Keluarga Bali & Banyuwangi — Live Google Sheet + Pop-up Input</title>
+<style>
+  :root {
+    --isabelline: #F0EFEC;
+    --linen: #EFE5D8;
+    --champagne: #FFE5D4;
+    --dun: #E6D3B8;
+    --melon: #FEBCAD;
+    --lion: #BC9E8A;
+    --espresso: #4A3B32;
+    --taupe-dark: #6E5A4F;
+    --white: #FFFFFF;
+  }
 
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--isabelline);
+    color: var(--espresso);
+    padding-bottom: 56px;
+    line-height: 1.45;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #8C705F 0%, var(--lion) 100%);
+    color: var(--white);
+    padding: 22px 26px;
+    border-bottom: 4px solid var(--melon);
+  }
+
+  .header-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  .header h1 {
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .header p {
+    font-size: 13px;
+    color: #FAF5F0;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .container {
+    max-width: 1140px;
+    margin: 16px auto;
+    padding: 0 14px;
+  }
+
+  .control-panel {
+    background: var(--white);
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(74, 59, 50, 0.05);
+    margin-bottom: 16px;
+    border: 1px solid var(--linen);
+  }
+
+  .search-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 220px;
+    padding: 9px 13px;
+    border: 1.5px solid var(--dun);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--espresso);
+    background: #FCFAF8;
+    outline: none;
+  }
+
+  .zone-select {
+    padding: 9px 12px;
+    border: 1.5px solid var(--dun);
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--espresso);
+    background: var(--isabelline);
+  }
+
+  .badge-pill {
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .badge-count {
+    background: var(--champagne);
+    color: #7A3E2D;
+    border: 1px solid var(--melon);
+  }
+
+  .badge-picked {
+    background: #E3EFE2;
+    color: #365934;
+    border: 1px solid #C6DEC4;
+  }
+
+  .btn {
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid var(--dun);
+    background: var(--linen);
+    color: var(--espresso);
+  }
+
+  .btn-primary {
+    background: #5B463A;
+    color: #FFFFFF;
+    border-color: #4A3B32;
+  }
+
+  .btn-reset {
+    background: var(--melon);
+    color: #5C2B20;
+    border-color: #E89D8C;
+  }
+
+  .pill {
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--dun);
+    background: var(--isabelline);
+    color: var(--espresso);
+  }
+
+  .pill.active {
+    background: var(--lion);
+    color: var(--white);
+    border-color: var(--lion);
+  }
+
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  .zone-section {
+    margin-bottom: 22px;
+  }
+
+  .zone-banner {
+    background: linear-gradient(90deg, var(--lion) 0%, #CFAF99 100%);
+    color: var(--white);
+    padding: 11px 16px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+
+  .zone-banner h2 {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .zone-banner p {
+    font-size: 12px;
+    color: #FAF5F0;
+  }
+
+  .zone-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 980px) {
+    .zone-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .zone-cards-grid { grid-template-columns: 1fr; }
+  }
+
+  .hotel-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--white);
+    border: 1px solid var(--linen);
+    border-radius: 10px;
+    padding: 14px 15px;
+  }
+
+  .hotel-card.is-picked {
+    border: 2px solid #6E9E6B;
+    background: #FCFDFC;
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .hotel-link {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--espresso);
+    text-decoration: none;
+  }
+
+  .hotel-meta {
+    font-size: 12px;
+    color: var(--taupe-dark);
+    margin-top: 2px;
+  }
+
+  .card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  .badge-tag {
+    padding: 3px 8px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .b-ok { background: #E3EFE2; color: #365934; border: 1px solid #C6DEC4; }
+  .b-warn { background: var(--melon); color: #6E2D20; border: 1px solid #F29F8D; }
+  .b-neutral { background: var(--linen); color: var(--taupe-dark); border: 1px solid var(--dun); }
+
+  .summary-strip {
+    background: var(--linen);
+    border-left: 3.5px solid var(--lion);
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+
+  .info-grid {
+    display: grid;
+    gap: 5px;
+    font-size: 12px;
+  }
+
+  .note-box {
+    margin-top: auto;
+    background: var(--champagne);
+    border: 1px solid var(--melon);
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-top: 8px;
+    font-size: 12px;
+  }
+
+  .card-footer-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--dun);
+    gap: 8px;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(42, 31, 25, 0.52);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
+    overflow-y: auto;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-dialog {
+    width: 100%;
+    max-width: 680px;
+    background: var(--white);
+    border: 2px solid var(--dun);
+    border-radius: 12px;
+    box-shadow: 0 18px 44px rgba(34, 24, 18, 0.28);
+    overflow: hidden;
+    max-height: calc(100vh - 32px);
+    display: flex;
+    flex-direction: column;
+    margin: auto;
+  }
+
+  .modal-dialog form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+  }
+
+  .modal-header {
+    background: var(--linen);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--dun);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .modal-header h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--espresso);
+  }
+
+  .modal-body {
+    padding: 12px 14px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .modal-body .field textarea {
+    min-height: 46px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .field.full {
+    grid-column: 1 / -1;
+  }
+
+  .field label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--taupe-dark);
+  }
+
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid var(--dun);
+    border-radius: 7px;
+    font-size: 12.5px;
+    color: var(--espresso);
+    background: #FCFAF8;
+  }
+
+  .field textarea {
+    min-height: 64px;
+    resize: vertical;
+  }
+
+  .modal-footer {
+    background: #FAF7F2;
+    padding: 11px 16px;
+    border-top: 1px solid var(--linen);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .status-text {
+    font-size: 12px;
+    color: var(--taupe-dark);
+  }
+</style>
+<script>window.__BAKED_PICKED__ = [1, 2, 5, 9, 13, 16, 19, 20, 22, 29, 31, 35, 36, 37, 39, 40, 41, 43, 45, 47, 49, 52, 53, 54, 56, 57, 61, 70, 77, 81, 85, 86, 89, 92, 93, 94];</script>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div>
+      <h1>Panduan Hotel Keluarga Bali &amp; Banyuwangi — Live Sheet &amp; Pop-up Input</h1>
+      <p>Sinkronisasi 2 arah ke Google Sheet <code>Hotels</code> via Apps Script JSON feed (<code>items</code>)</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-primary" onclick="openHotelModal()">+ Tambah Hotel (Pop-up)</button>
+      <button type="button" class="btn" onclick="syncFromSheet(true)">Sync Ulang</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="control-panel">
+    <div class="search-row">
+      <input type="text" id="qInput" class="search-input" placeholder="Cari nama hotel, jalan, parkir, sarapan..." oninput="renderGrid()">
+      <select id="zoneSelect" class="zone-select" onchange="renderGrid()">
+        <option value="all">Semua Zona</option>
+        <option value="1">Zona 1: Kuta – Legian – Double Six</option>
+        <option value="2">Zona 2: Seminyak, Batu Belig &amp; Dewi Sri</option>
+        <option value="3">Zona 3: Sunset Road, Raya Kuta &amp; Tuban</option>
+        <option value="4">Zona 4: Canggu &amp; Berawa</option>
+        <option value="5">Zona 5: Selatan (Uluwatu, Benoa, Nusa Dua, Jimbaran)</option>
+        <option value="6">Zona 6: Banyuwangi (Transit &amp; Ketapang)</option>
+      </select>
+      <span class="badge-pill badge-picked" id="pickedBadge">Masuk Kriteria: 0</span>
+      <span class="badge-pill badge-count" id="countBadge">0 hotel</span>
+    </div>
+
+    <div class="search-row" style="margin-bottom:0;">
+      <select id="parkingFilter" class="zone-select" onchange="renderGrid()">
+        <option value="all">Parkir: Semua</option>
+        <option value="non_basement">Non-Basement</option>
+        <option value="basement">Basement</option>
+      </select>
+      <select id="bfastFilter" class="zone-select" onchange="renderGrid()">
+        <option value="all">Sarapan: Semua</option>
+        <option value="mewah">★★★★★ Mewah</option>
+        <option value="lengkap">★★★★☆ Lengkap</option>
+        <option value="menengah">★★★☆☆ Menengah</option>
+        <option value="sederhana">★★☆☆☆ Sederhana</option>
+      </select>
+      <label class="btn" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+        <input type="checkbox" id="onlyPicked" onchange="renderGrid()"> Hanya Dicentang
+      </label>
+      <button type="button" class="btn btn-reset" onclick="resetFilters()">Reset</button>
+      <span class="status-text" id="syncStatus">Memuat data...</span>
+    </div>
+
+    <div class="filter-group" id="chipBar">
+      <button type="button" class="pill" data-f="isNearBeach" onclick="toggleChip(this)">Dekat Pantai</button>
+      <button type="button" class="pill" data-f="isSuperKids" onclick="toggleChip(this)">Playground / Kids</button>
+      <button type="button" class="pill" data-f="isWideRoad" onclick="toggleChip(this)">Jalan 2 Arah Lebar</button>
+      <button type="button" class="pill" data-f="isSuperHemat" onclick="toggleChip(this)">Super Hemat</button>
+      <button type="button" class="pill" data-f="isFreeOgoh" onclick="toggleChip(this)">Bebas Ogoh-Ogoh</button>
+      <button type="button" class="pill" data-f="hasSpecialNote" onclick="toggleChip(this)">Catatan Khusus</button>
+    </div>
+  </div>
+
+  <div id="gridContainer"></div>
+</div>
+
+<div class="modal-backdrop" id="hotelModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 id="modalTitle">Input / Edit Data Hotel (Google Sheet)</h3>
+      <button type="button" class="btn" onclick="closeHotelModal()">✕</button>
+    </div>
+    <form id="hotelForm" onsubmit="submitHotelModal(event)">
+      <div class="modal-body">
+        <div class="field">
+          <label for="fNum">No. Hotel</label>
+          <input type="number" id="fNum" min="1" placeholder="Otomatis jika kosong">
+        </div>
+        <div class="field">
+          <label for="fZone">Zona</label>
+          <select id="fZone">
+            <option value="1">1 — Kuta – Legian – Double Six</option>
+            <option value="2">2 — Seminyak, Batu Belig &amp; Dewi Sri</option>
+            <option value="3">3 — Sunset Road, Raya Kuta &amp; Tuban</option>
+            <option value="4">4 — Canggu &amp; Berawa</option>
+            <option value="5">5 — Selatan (Nusa Dua / Jimbaran / Uluwatu)</option>
+            <option value="6">6 — Banyuwangi (Transit &amp; Ketapang)</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="fName">Nama Hotel *</label>
+          <input type="text" id="fName" required placeholder="Contoh: HARRIS Hotel Sunset Road">
+        </div>
+        <div class="field full">
+          <label for="fAddr">Alamat</label>
+          <input type="text" id="fAddr" placeholder="Jl. ...">
+        </div>
+        <div class="field full">
+          <label for="fMapsUrl">Link Google Maps</label>
+          <input type="url" id="fMapsUrl" placeholder="https://www.google.com/maps/search/?api=1&query=...">
+        </div>
+        <div class="field">
+          <label for="fRating">Rating</label>
+          <input type="text" id="fRating" value="4,2/5">
+        </div>
+        <div class="field">
+          <label for="fPrice">Rentang Harga</label>
+          <input type="text" id="fPrice" placeholder="Rp500rb–750rb/malam">
+        </div>
+        <div class="field">
+          <label for="fParkingCat">Kategori Parkir</label>
+          <select id="fParkingCat">
+            <option value="non_basement">non_basement</option>
+            <option value="basement">basement</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fBfastTier">Tier Sarapan</label>
+          <select id="fBfastTier">
+            <option value="mewah">mewah (★★★★★)</option>
+            <option value="lengkap">lengkap (★★★★☆)</option>
+            <option value="menengah" selected>menengah (★★★☆☆)</option>
+            <option value="sederhana">sederhana (★★☆☆☆)</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="fParking">Detail Parkir</label>
+          <input type="text" id="fParking" placeholder="Non-basement luas (30+ mobil)">
+        </div>
+        <div class="field full">
+          <label for="fBeach">Akses Pantai</label>
+          <input type="text" id="fBeach" placeholder="±5 mnt jalan ke Pantai Legian">
+        </div>
+        <div class="field full">
+          <label for="fRoad">Akses Jalan</label>
+          <input type="text" id="fRoad" placeholder="Jl. Raya 2 arah lebar">
+        </div>
+        <div class="field full">
+          <label for="fKids">Fasilitas Anak</label>
+          <input type="text" id="fKids" placeholder="Ramah anak, kolam anak / playground...">
+        </div>
+        <div class="field full">
+          <label for="fBfast">Deskripsi Sarapan</label>
+          <textarea id="fBfast" placeholder="Buffet keluarga, egg station..."></textarea>
+        </div>
+        <div class="field">
+          <label for="fNyepi">Nyepi &amp; Ogoh-Ogoh</label>
+          <input type="text" id="fNyepi" placeholder="Bebas jalur utama Ogoh-Ogoh">
+        </div>
+        <div class="field">
+          <label for="fAmenities">Sekitar &amp; Banjir</label>
+          <input type="text" id="fAmenities" placeholder="Dekat minimarket &amp; aman banjir">
+        </div>
+        <div class="field full">
+          <label for="fBadges">Badge (pisahkan koma, misal: Parkir Non-Basement, Sarapan ★★★★★, Jalan Lebar 2 Arah)</label>
+          <input type="text" id="fBadges" placeholder="Otomatis dari Parkir &amp; Sarapan jika dikosongkan">
+        </div>
+        <div class="field full">
+          <label for="fNote">Catatan Khusus</label>
+          <textarea id="fNote" placeholder="Opsional"></textarea>
+        </div>
+        <div class="field full" style="flex-direction:row;flex-wrap:wrap;gap:12px;">
+          <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="fNearBeach"> Dekat Pantai</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="fSuperKids"> Playground / Kids</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="fWideRoad"> Jalan 2 Arah</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="fFreeOgoh"> Bebas Ogoh-Ogoh</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="fPicked"> Masuk Kriteria</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="status-text" id="modalStatus" style="margin-right:auto;"></span>
+        <button type="button" class="btn" onclick="closeHotelModal()">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveModal">Simpan ke Sheet</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const SHEET_EXEC_URL = 'https://script.google.com/macros/s/AKfycbwQPh2OUgjajvSMogHP49EcF9J3XKqRWsmCi_oIBBOv6V2OzbYltLBHABkxaj6ff8I6/exec';
+const ZONES = [
+  {"id": 1, "title": "ZONA 1: Koridor Kuta – Legian – Double Six (44 Hotel)", "subtitle": "Dekat pantai (jalan kaki), termasuk opsi super hemat seperti Palette Legian & POP!, kuliner melimpah, dan pusat Pawai Ogoh-Ogoh"},
+  {"id": 2, "title": "ZONA 2: Koridor Seminyak, Batu Belig & Dewi Sri (16 Hotel)", "subtitle": "Pusat kuliner Dewi Sri, jalan 2 arah lebar, banyak opsi kamar luas/pantry untuk Nyepi, dan bebas jalur utama Ogoh-Ogoh"},
+  {"id": 3, "title": "ZONA 3: Koridor Sunset Road, Raya Kuta & Tuban (18 Hotel)", "subtitle": "Jalan utama lebar, parkir non-basement/gedung luas, bebas jalur Ogoh-Ogoh utama, sangat aman & praktis untuk mobil pribadi"},
+  {"id": 4, "title": "ZONA 4: Koridor Canggu & Berawa (8 Hotel)", "subtitle": "Suasana pantai & kafe keluarga Canggu, perlu antisipasi kemacetan sore Batu Bolong & rute Ogoh-Ogoh lokal"},
+  {"id": 5, "title": "ZONA 5: Koridor Selatan — Uluwatu, Benoa, Nusa Dua & Jimbaran (8 Hotel)", "subtitle": "Catatan: Terpisah ±25–60 menit berkendara dari Kuta/Seminyak; kawasan ITDC & tebing selatan lebih tenang saat Nyepi"},
+  {"id": 6, "title": "ZONA 6: Koridor Banyuwangi — Transit & Ketapang", "subtitle": "Stopover sebelum/sesudah penyeberangan Ketapang–Gilimanuk; cek akses parkir mobil & jarak ke pelabuhan"}
+];
+let HOTELS = [{"num": 1, "zone": 1, "name": "Palette Legian Beach", "addr": "Jl. Werkudara / Padma, Legian", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Palette%20Legian%20Beach%20Bali", "rating": "4,2/5", "beach": "±5–8 mnt (±380–600 m) jalan ke Pantai Legian/Double Six", "price": "~Rp200rb–300rb/malam", "priceMid": 250, "isSuperHemat": true, "parking": "Non-basement terbatas (±6–10 mobil)", "isNonBasement": true, "road": "Jl. Werkudara / Padma (gang wisata ramai)", "isWideRoad": false, "kids": "Kurang cocok balita (kamar kompak, kolam kecil, tanpa playground)", "isSuperKids": false, "bfast": "★★☆☆☆ • Sederhana (Lebih Hemat Room Only) — Menu dasar sangat sederhana & berulang; lebih hemat Room Only dan jajan di sekitar Legian/Padma.", "isFreeBfast": false, "nyepi": "Dekat rute Ogoh-Ogoh Padma/Werkudara", "isFreeOgoh": false, "amenities": "Sangat dekat warung & pantai; waspada genangan jalan", "specialNote": "Parkir sangat terbatas (6–10 mobil) & gang wisata ramai", "hasSpecialNote": true, "badges": [["Parkir Non-Basement", "ok"], ["Sarapan ★★☆☆☆", "warn"], ["Kurang Cocok Balita", "warn"], ["1 Arah / Padat Sore", "warn"]], "isNearBeach": false, "bfastTier": "sederhana", "parkingCategory": "non_basement"}];
+let pickedSet = new Set(Array.isArray(window.__BAKED_PICKED__) ? window.__BAKED_PICKED__.map(Number) : []);
+const chips = { isNearBeach: false, isSuperKids: false, isWideRoad: false, isSuperHemat: false, isFreeOgoh: false, hasSpecialNote: false };
+
+function toggleChip(btn) {
+  const key = btn.dataset.f;
+  chips[key] = !chips[key];
+  btn.classList.toggle('active', chips[key]);
+  renderGrid();
+}
+
+function resetFilters() {
+  document.getElementById('qInput').value = '';
+  document.getElementById('zoneSelect').value = 'all';
+  document.getElementById('parkingFilter').value = 'all';
+  document.getElementById('bfastFilter').value = 'all';
+  document.getElementById('onlyPicked').checked = false;
+  Object.keys(chips).forEach(k => chips[k] = false);
+  document.querySelectorAll('#chipBar .pill').forEach(b => b.classList.remove('active'));
+  renderGrid();
+}
+
+function togglePick(num, checked) {
+  const n = Number(num);
+  if (checked) pickedSet.add(n); else pickedSet.delete(n);
+  updatePickedBadge();
+  const card = document.getElementById('hotel-card-' + n);
+  if (card) card.classList.toggle('is-picked', checked);
+  if (document.getElementById('onlyPicked').checked) renderGrid();
+}
+
+function updatePickedBadge() {
+  document.getElementById('pickedBadge').textContent = 'Masuk Kriteria: ' + pickedSet.size;
+}
+
+function renderGrid() {
+  const q = document.getElementById('qInput').value.trim().toLowerCase();
+  const zoneVal = document.getElementById('zoneSelect').value;
+  const parkVal = document.getElementById('parkingFilter').value;
+  const bfVal = document.getElementById('bfastFilter').value;
+  const onlyPicked = document.getElementById('onlyPicked').checked;
+  const container = document.getElementById('gridContainer');
+  container.innerHTML = '';
+
+  let shown = 0;
+  const targetZones = zoneVal === 'all' ? ZONES : ZONES.filter(z => String(z.id) === zoneVal);
+
+  targetZones.forEach(z => {
+    const rows = HOTELS.filter(h => {
+      if (Number(h.zone) !== Number(z.id)) return false;
+      if (onlyPicked && !pickedSet.has(Number(h.num))) return false;
+      if (parkVal !== 'all' && h.parkingCategory !== parkVal) return false;
+      if (bfVal !== 'all' && h.bfastTier !== bfVal) return false;
+      if (chips.isNearBeach && !h.isNearBeach) return false;
+      if (chips.isSuperKids && !h.isSuperKids) return false;
+      if (chips.isWideRoad && !h.isWideRoad) return false;
+      if (chips.isSuperHemat && !h.isSuperHemat) return false;
+      if (chips.isFreeOgoh && !h.isFreeOgoh) return false;
+      if (chips.hasSpecialNote && !h.hasSpecialNote) return false;
+      if (q) {
+        const hay = `${h.num} ${h.name} ${h.addr} ${h.parking} ${h.beach} ${h.bfast} ${h.specialNote}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    if (!rows.length) return;
+    shown += rows.length;
+
+    const sec = document.createElement('section');
+    sec.className = 'zone-section';
+    sec.innerHTML = `
+      <div class="zone-banner"><h2>${z.title}</h2><p>${z.subtitle}</p></div>
+      <div class="zone-cards-grid">
+        ${rows.map(h => {
+          const isPicked = pickedSet.has(Number(h.num));
+          const badges = Array.isArray(h.badges) ? h.badges : [];
+          return `
+            <article class="hotel-card ${isPicked ? 'is-picked' : ''}" id="hotel-card-${h.num}">
+              <div class="card-top">
+                <div>
+                  <a class="hotel-link" href="${h.mapsUrl}" target="_blank" rel="noopener noreferrer">#${h.num} • ${h.name}</a>
+                  <div class="hotel-meta">${h.addr || '-'}</div>
+                </div>
+                <label style="font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                  <input type="checkbox" ${isPicked ? 'checked' : ''} onchange="togglePick(${h.num}, this.checked)">
+                  <span>Kriteria</span>
+                </label>
+              </div>
+              <div class="card-badges">
+                <span class="badge-tag b-neutral">★ ${h.rating || '4,2/5'}</span>
+                ${badges.map(([lbl, cls]) => `<span class="badge-tag ${cls === 'warn' ? 'b-warn' : 'b-ok'}">${lbl}</span>`).join('')}
+              </div>
+              <div class="summary-strip"><b>Harga:</b> ${h.price || '-'} • <b>Pantai:</b> ${h.beach || '-'}</div>
+              <div class="info-grid">
+                <div><b>Parkir:</b> ${h.parking || '-'}</div>
+                <div><b>Jalan:</b> ${h.road || '-'}</div>
+                <div><b>Anak:</b> ${h.kids || '-'}</div>
+                <div><b>Sarapan:</b> ${h.bfast || '-'}</div>
+                <div><b>Nyepi:</b> ${h.nyepi || '-'}</div>
+                <div><b>Sekitar:</b> ${h.amenities || '-'}</div>
+              </div>
+              ${h.specialNote ? `<div class="note-box"><b>Catatan:</b> ${h.specialNote}</div>` : ''}
+              <div class="card-footer-actions">
+                <span class="status-text">Zona ${h.zone}</span>
+                <button type="button" class="btn" onclick="openHotelModal(${h.num})">Edit Pop-up</button>
+              </div>
+            </article>
+          `;
+        }).join('')}
+      </div>
+    `;
+    container.appendChild(sec);
+  });
+
+  document.getElementById('countBadge').textContent = `${shown} dari ${HOTELS.length} hotel`;
+  updatePickedBadge();
+}
+
+function openHotelModal(num = null) {
+  const modal = document.getElementById('hotelModal');
+  const form = document.getElementById('hotelForm');
+  form.reset();
+  document.getElementById('modalStatus').textContent = '';
+
+  if (num !== null) {
+    const h = HOTELS.find(item => Number(item.num) === Number(num));
+    if (h) {
+      document.getElementById('modalTitle').textContent = `Edit Hotel #${h.num} — ${h.name}`;
+      document.getElementById('fNum').value = h.num;
+      document.getElementById('fZone').value = h.zone;
+      document.getElementById('fName').value = h.name || '';
+      document.getElementById('fAddr').value = h.addr || '';
+      document.getElementById('fMapsUrl').value = h.mapsUrl || '';
+      document.getElementById('fRating').value = h.rating || '4,2/5';
+      document.getElementById('fPrice').value = h.price || '';
+      document.getElementById('fParkingCat').value = h.parkingCategory || 'non_basement';
+      document.getElementById('fBfastTier').value = h.bfastTier || 'menengah';
+      document.getElementById('fParking').value = h.parking || '';
+      document.getElementById('fBeach').value = h.beach || '';
+      document.getElementById('fRoad').value = h.road || '';
+      document.getElementById('fKids').value = h.kids || '';
+      document.getElementById('fBfast').value = h.bfast || '';
+      document.getElementById('fNyepi').value = h.nyepi || '';
+      document.getElementById('fAmenities').value = h.amenities || '';
+      document.getElementById('fBadges').value = Array.isArray(h.badges) ? h.badges.map(b => b[0]).join(', ') : '';
+      document.getElementById('fNote').value = h.specialNote || '';
+      document.getElementById('fNearBeach').checked = Boolean(h.isNearBeach);
+      document.getElementById('fSuperKids').checked = Boolean(h.isSuperKids);
+      document.getElementById('fWideRoad').checked = Boolean(h.isWideRoad);
+      document.getElementById('fFreeOgoh').checked = Boolean(h.isFreeOgoh);
+      document.getElementById('fPicked').checked = pickedSet.has(Number(h.num));
+    }
+  } else {
+    const nextNum = HOTELS.reduce((m, x) => Math.max(m, Number(x.num) || 0), 0) + 1;
+    document.getElementById('modalTitle').textContent = `Tambah Hotel Baru (#${nextNum})`;
+    document.getElementById('fNum').value = nextNum;
+  }
+
+  modal.classList.add('open');
+}
+
+function closeHotelModal() {
+  document.getElementById('hotelModal').classList.remove('open');
+}
+
+const KEEP_LOWER = new Set(['di', 'ke', 'dari', 'dan', 'atau', 'yang', 'by', 'of', 'the', 'and', 'at', 'in', 'on', 'to', 'for']);
+
+function toProperCaseSmart(str) {
+  const raw = String(str || '').trim();
+  if (!raw) return '';
+  return raw.replace(/\([^)]*\)|\S+/g, (tok, _p, offset) => {
+    if (tok.startsWith('(') && tok.endsWith(')')) return tok;
+    const lower = tok.toLowerCase();
+    if (/^jl\.?$/i.test(tok)) return 'Jl.';
+    if (/^no\.?$/i.test(tok)) return 'No.';
+    if (/^(d'prima|d'primahotel)$/i.test(lower)) return "d'primahotel";
+    if (offset > 0 && KEEP_LOWER.has(lower)) return lower;
+    return tok.split(/([-/])/).map(part => {
+      if (part === '-' || part === '/') return part;
+      if (!part) return '';
+      if (/^d'/i.test(part)) return "d'" + part.slice(2).toLowerCase();
+      return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+    }).join('');
+  });
+}
+
+function formatPriceRange(input) {
+  const raw = String(input || '').trim();
+  if (!raw) return '';
+  const hasTilde = raw.startsWith('~');
+  const suffixMatch = raw.match(/(\/\s*(?:malam|night|hari).*)$/i);
+  const suffix = suffixMatch ? suffixMatch[1].replace(/^\/\s*/, '/') : '/malam';
+  const core = raw.replace(/^~?\s*(?:rp)?/i, '').replace(/\/.*$/, '').trim();
+  const nums = core.match(/\d+(?:[.,]\d+)?/g);
+  if (!nums || !nums.length) return raw;
+  const norm = n => {
+    const val = Number(String(n).replace(',', '.'));
+    if (Number.isNaN(val)) return n;
+    if (val >= 1000000) return (val / 1000000).toString().replace('.', ',') + 'jt';
+    if (val >= 1000 && !/rb|k|jt/i.test(raw)) return Math.round(val / 1000) + 'rb';
+    return String(n).replace('.', ',');
+  };
+  const unit = /jt/i.test(raw) ? 'jt' : 'rb';
+  const a = norm(nums[0]).replace(/(?:rb|jt)$/i, '');
+  const b = nums[1] ? norm(nums[1]).replace(/(?:rb|jt)$/i, '') : '';
+  const prefix = hasTilde || !/^(?:rp)?\d/i.test(raw) ? '~Rp' : 'Rp';
+  return b ? `${prefix}${a}${unit}–${b}${unit}${suffix}` : `${prefix}${a}${unit}${suffix}`;
+}
+
+async function submitHotelModal(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnSaveModal');
+  const status = document.getElementById('modalStatus');
+  btn.disabled = true;
+  status.textContent = 'Menyimpan ke Google Sheet...';
+
+  const nextNum = HOTELS.reduce((m, x) => Math.max(m, Number(x.num) || 0), 0) + 1;
+  const num = Number(document.getElementById('fNum').value) || nextNum;
+  const zoneVal = Number(document.getElementById('fZone').value) || 1;
+  const regionHint = zoneVal === 6 ? 'Banyuwangi' : 'Bali';
+  const nameVal = toProperCaseSmart(document.getElementById('fName').value.trim());
+  const addrVal = toProperCaseSmart(document.getElementById('fAddr').value.trim());
+  const priceVal = formatPriceRange(document.getElementById('fPrice').value.trim());
+  document.getElementById('fName').value = nameVal;
+  document.getElementById('fAddr').value = addrVal;
+  document.getElementById('fPrice').value = priceVal;
+  const mapsVal = document.getElementById('fMapsUrl').value.trim() ||
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${nameVal} ${addrVal} ${regionHint}`.trim())}`;
+  const parkingCatVal = document.getElementById('fParkingCat').value;
+  const bfastTierVal = document.getElementById('fBfastTier').value;
+  const starMap = { mewah: '★★★★★', lengkap: '★★★★☆', menengah: '★★★☆☆', sederhana: '★★☆☆☆' };
+  const rawBadges = document.getElementById('fBadges').value.trim();
+  const badgesVal = rawBadges
+    ? rawBadges.split(',').map(s => s.trim()).filter(Boolean).map(lbl => {
+        const low = lbl.toLowerCase();
+        const cls = (low.includes('basement') && !low.includes('non-basement')) || low.includes('sempit') || low.includes('terbatas') || low.includes('★★') || low.includes('macet') || low.includes('1 arah') ? 'warn' : 'ok';
+        return [lbl, cls];
+      })
+    : [
+        [parkingCatVal === 'basement' ? 'Parkir Basement' : 'Parkir Non-Basement', parkingCatVal === 'basement' ? 'warn' : 'ok'],
+        [`Sarapan ${starMap[bfastTierVal] || '★★★☆☆'}`, bfastTierVal === 'sederhana' ? 'warn' : 'ok']
+      ];
+  const noteVal = document.getElementById('fNote').value.trim();
+  const hotel = {
+    num,
+    zone: zoneVal,
+    name: nameVal,
+    addr: addrVal,
+    mapsUrl: mapsVal,
+    rating: document.getElementById('fRating').value.trim() || '4,2/5',
+    price: priceVal,
+    parkingCategory: parkingCatVal,
+    bfastTier: bfastTierVal,
+    parking: document.getElementById('fParking').value.trim(),
+    beach: document.getElementById('fBeach').value.trim(),
+    road: document.getElementById('fRoad').value.trim(),
+    kids: document.getElementById('fKids').value.trim(),
+    bfast: document.getElementById('fBfast').value.trim(),
+    nyepi: document.getElementById('fNyepi').value.trim(),
+    amenities: document.getElementById('fAmenities').value.trim(),
+    specialNote: noteVal,
+    hasSpecialNote: Boolean(noteVal),
+    badges: badgesVal,
+    isNearBeach: document.getElementById('fNearBeach').checked,
+    isSuperKids: document.getElementById('fSuperKids').checked,
+    isWideRoad: document.getElementById('fWideRoad').checked,
+    isFreeOgoh: document.getElementById('fFreeOgoh').checked,
+    picked: document.getElementById('fPicked').checked
+  };
+
+  const idx = HOTELS.findIndex(x => Number(x.num) === num);
+  if (idx >= 0) HOTELS[idx] = Object.assign({}, HOTELS[idx], hotel);
+  else HOTELS.push(hotel);
+  if (hotel.picked) pickedSet.add(num); else pickedSet.delete(num);
+  renderGrid();
+
+  try {
+    await fetch(SHEET_EXEC_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'upsert', hotel })
+    });
+    status.textContent = 'Terkirim ke Google Sheet.';
+    setTimeout(() => {
+      closeHotelModal();
+      syncFromSheet(true);
+    }, 700);
+  } catch (err) {
+    status.textContent = 'Gagal kirim POST: ' + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function syncFromSheet(nocache = false) {
+  const status = document.getElementById('syncStatus');
+  status.textContent = 'Menyinkronkan...';
+  try {
+    const sep = SHEET_EXEC_URL.includes('?') ? '&' : '?';
+    const url = `${SHEET_EXEC_URL}${sep}nocache=${nocache ? 1 : 0}&_t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const data = await res.json();
+    if (Array.isArray(data.items) && data.items.length && ('parkingCategory' in data.items[0] || 'bfastTier' in data.items[0])) {
+      HOTELS = data.items;
+      const pickedFromSheet = data.items.filter(x => x.picked).map(x => Number(x.num));
+      if (pickedFromSheet.length) pickedSet = new Set(pickedFromSheet);
+      renderGrid();
+      status.textContent = `Sheet synced: ${HOTELS.length} hotel`;
+    } else {
+      renderGrid();
+      status.textContent = `Lokal (${HOTELS.length} hotel) — endpoint belum mengembalikan schema hotel`;
+    }
+  } catch (err) {
+    renderGrid();
+    status.textContent = `Lokal (${HOTELS.length} hotel) — offline/CORS`;
+  }
+}
+
+renderGrid();
+syncFromSheet(false);
+
+['fName', 'fAddr'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('blur', () => { if (el.value.trim()) el.value = toProperCaseSmart(el.value); });
+});
+const fKidsEl = document.getElementById('fKids');
+if (fKidsEl) fKidsEl.addEventListener('blur', () => { if (fKidsEl.value.trim()) fKidsEl.value = toProperCaseSmart(fKidsEl.value); });
+const fPriceEl = document.getElementById('fPrice');
+if (fPriceEl) fPriceEl.addEventListener('blur', () => { if (fPriceEl.value.trim()) fPriceEl.value = formatPriceRange(fPriceEl.value); });
+</script>
+</body>
+</html>
